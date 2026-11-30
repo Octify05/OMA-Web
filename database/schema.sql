@@ -1,0 +1,4 @@
+-- Reference only. The authoritative schema is database/models.py (SQLAlchemy).
+-- Tables: medicines, medicine_sources, medicine_documents, scan_records,
+--         saved_medicines, import_log.
+-- Create with: init_db(make_engine())

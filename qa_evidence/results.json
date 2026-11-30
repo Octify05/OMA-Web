@@ -1,0 +1,290 @@
+[
+  {
+    "category": "Performance",
+    "name": "Home loads (s)",
+    "passed": true,
+    "detail": "2.1s"
+  },
+  {
+    "category": "UI/UX",
+    "name": "Headline rendered",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "UI/UX",
+    "name": "Nav has 5 links",
+    "passed": true,
+    "detail": "found 5"
+  },
+  {
+    "category": "UI/UX",
+    "name": "No legacy sidebar",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "UI/UX",
+    "name": "Navigate to scan",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "UI/UX",
+    "name": "Navigate to results",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "UI/UX",
+    "name": "Navigate to database",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "UI/UX",
+    "name": "Navigate to about",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "UI/UX",
+    "name": "Navigate to home",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "UI/UX",
+    "name": "Hero CTA to scan works",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "UI/UX",
+    "name": "Home search pill visible",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Home search pill opens database results",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Security",
+    "name": "Rejects anim.gif (extension filter)",
+    "passed": true,
+    "detail": ", or browse  anim.gif 46.0b error: image/gif files are not allowed. add icon add"
+  },
+  {
+    "category": "Security",
+    "name": "Rejects doc.pdf (extension filter)",
+    "passed": true,
+    "detail": "llowed. doc.pdf 49.0b error: application/pdf files are not allowed. add icon add"
+  },
+  {
+    "category": "Security",
+    "name": "Fake .png (text bytes) rejected, scan disabled",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Corrupt PNG blocked before scan",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Security",
+    "name": "Decompression bomb rejected in UI",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Valid label scanned, results page shown",
+    "passed": true,
+    "detail": "16.4s"
+  },
+  {
+    "category": "Functional",
+    "name": "Strength 500 mg extracted",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Expiry 03/2027 parsed",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Batch AB1234 extracted",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "BPOM shown as pending, never verified",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Unverified notice shown",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Performance",
+    "name": "Scan latency (s)",
+    "passed": true,
+    "detail": "16.4s"
+  },
+  {
+    "category": "Functional",
+    "name": "Raw OCR text visible",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Candidate section rendered",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Rotated label recovered (auto-rotate)",
+    "passed": true,
+    "detail": "38.1s"
+  },
+  {
+    "category": "Functional",
+    "name": "Blank image: warning, no fabricated fields",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Empty state shown",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Search 'paracetamol' returns records",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Record detail with Unverified label",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "No raw JSON artifacts in record text",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "UI/UX",
+    "name": "No heading anchor-link icons",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "Dosage labelled as quoted from source",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "No-result state",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Security",
+    "name": "XSS payload in search: no dialog, no injected element",
+    "passed": true,
+    "detail": "dialogs=[]"
+  },
+  {
+    "category": "Security",
+    "name": "SQLi string handled as literal (no error shown)",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
+    "name": "1-char query handled",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "UI/UX",
+    "name": "Results empty state in fresh session",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "UI/UX",
+    "name": "tablet home: no horizontal overflow",
+    "passed": true,
+    "detail": "overflow=0px"
+  },
+  {
+    "category": "UI/UX",
+    "name": "tablet scan: no horizontal overflow",
+    "passed": true,
+    "detail": "overflow=0px"
+  },
+  {
+    "category": "UI/UX",
+    "name": "tablet database: no horizontal overflow",
+    "passed": true,
+    "detail": "overflow=0px"
+  },
+  {
+    "category": "UI/UX",
+    "name": "tablet about: no horizontal overflow",
+    "passed": true,
+    "detail": "overflow=0px"
+  },
+  {
+    "category": "UI/UX",
+    "name": "mobile home: no horizontal overflow",
+    "passed": true,
+    "detail": "overflow=0px"
+  },
+  {
+    "category": "UI/UX",
+    "name": "mobile scan: no horizontal overflow",
+    "passed": true,
+    "detail": "overflow=0px"
+  },
+  {
+    "category": "UI/UX",
+    "name": "mobile database: no horizontal overflow",
+    "passed": true,
+    "detail": "overflow=0px"
+  },
+  {
+    "category": "UI/UX",
+    "name": "mobile about: no horizontal overflow",
+    "passed": true,
+    "detail": "overflow=0px"
+  },
+  {
+    "category": "UI/UX",
+    "name": "No JS errors in console (excluding 404s)",
+    "passed": true,
+    "detail": ""
+  }
+]

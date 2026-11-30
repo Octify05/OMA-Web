@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../../../Downloads/Medicine_Detection.v10i.yolo26"
+		}
+	],
+	"settings": {}
+}

@@ -1,0 +1,9 @@
+[project]
+name = "oma"
+version = "1.0.0"
+description = "OMA (Obat Aman) - medicine label reader and plain-language medicine information"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

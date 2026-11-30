@@ -1,0 +1,16 @@
+# Core (Phase 2 foundation)
+sqlalchemy>=2.0
+psycopg[binary]>=3.1
+pandas>=2.0
+pydantic>=2.0
+python-dotenv>=1.0
+rapidfuzz>=3.0
+pytest>=8.0
+# Added in later phases (heavy; install when implementing Phase 3-5)
+opencv-python-headless>=4.8
+easyocr>=1.7
+streamlit>=1.40
+Pillow>=10.0
+# Dev / browser QA only (uses the system Microsoft Edge; no browser download needed):
+playwright>=1.40
+# Later phases (not yet implemented): sentence-transformers, chromadb, gTTS, reportlab
