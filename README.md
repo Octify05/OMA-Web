@@ -73,6 +73,14 @@ Check it with one command. It exits with an error and says what to do if the zip
 python scripts/check_setup.py
 ```
 
+To rebuild the database and the explanation cards from the OMA-datasets CSVs (copied into `data/oma/`, git-ignored)
+and check every count against `data/oma_meta/_build_stats.json`:
+```
+python scripts/rebuild_data.py
+```
+It writes a new file in `data/oma/rebuilt/` and never replaces the app's database. It stores no registration status;
+the app works the status out from the expiry date (`masa_berlaku`) at query time.
+
 ### 6. Check the installation (optional but recommended)
 ```
 python -m pytest -q
