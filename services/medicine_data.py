@@ -6,7 +6,8 @@ Safety rules, enforced here and not in the UI:
 - An unknown NIE returns None / a not-found card. Nothing is guessed.
 - A missing explanation returns only what is known (ingredients without one are listed as such).
 - An empty interaction result means "no data", never "safe".
-- Registration (expiry) status is returned as data: izin_berlaku, masa_berlaku, status_izin.
+- Registration (expiry) status is returned as data: izin_berlaku, masa_berlaku, status_izin. It is worked out at
+  query time from masa_berlaku and today's date (the stored status column is ignored); no date -> unknown, never valid.
 - No doses: the dosage section is always empty and dose-like text is never added.
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ import sqlite3
 import threading
 import zipfile
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 from core.exceptions import OMAError
@@ -47,6 +49,42 @@ VISIBLE_PAIRS = 15  # interaction partners listed in the record text; the full l
 
 class MedicineDataUnavailable(OMAError):
     """The OMA-datasets database is missing or cannot be opened."""
+
+
+STATUS_LABEL = {"valid": "Berlaku", "expired": "Kedaluwarsa", "unknown": "Tidak diketahui"}
+UNKNOWN_STATUS_TEXT = ("Tanggal berlaku izin edar tidak ada di data. "
+                       "Cek di cekbpom.pom.go.id sebelum membeli.")
+
+
+def _today() -> date:
+    return date.today()
+
+
+def registration_status(masa_berlaku: object, today: date | None = None) -> str:
+    """Worked out at query time, never stored: 'valid' if the registration runs to `today` or later,
+    'expired' if it ended before `today`, 'unknown' when there is no readable date (never 'valid')."""
+    m = re.match(r"\s*(\d{4})-(\d{2})-(\d{2})", str(masa_berlaku or ""))
+    if not m:
+        return "unknown"
+    try:
+        until = date(int(m[1]), int(m[2]), int(m[3]))
+    except ValueError:
+        return "unknown"
+    return "valid" if until >= (today or _today()) else "expired"
+
+
+class _StatusExplainer(Explainer):
+    """Explainer whose product row carries status_izin worked out from masa_berlaku and `today`
+    (the stored column is ignored). oma_explain.py itself is unchanged."""
+    today: date | None = None
+
+    def product(self, nie):
+        row = super().product(nie)
+        if row is None:
+            return None
+        p = dict(row)
+        p["status_izin"] = STATUS_LABEL[registration_status(p.get("masa_berlaku"), self.today)]
+        return p
 
 
 def normalize_nie(value: object) -> str:
@@ -83,7 +121,7 @@ class ProductSummary:
     name: str
     composition: str   # "PARACETAMOL, CAFFEINE" as registered; '' when BPOM lists none
     golongan: str      # Obat bebas / Obat bebas terbatas / Obat keras / ...
-    status_izin: str   # Berlaku / Kedaluwarsa (as of the snapshot)
+    status_izin: str   # Berlaku / Kedaluwarsa / Tidak diketahui, worked out from masa_berlaku at query time
     pendaftar: str = ""  # registrant / manufacturer as registered
 
 
@@ -103,10 +141,14 @@ class InteractionResult:
         return sum(len(v.get(level, [])) for v in self.by_ingredient.values())
 
 
-def _summary(r) -> ProductSummary:
+def _summary(r, today: date | None = None) -> ProductSummary:
     comp = ", ".join(p.strip() for p in (r["komposisi"] or "").split("|") if p.strip())
-    return ProductSummary(r["nie"], r["nama_produk"] or "", comp, r["golongan"] or "", r["status_izin"] or "",
+    status = STATUS_LABEL[registration_status(r["masa_berlaku"], today)]
+    return ProductSummary(r["nie"], r["nama_produk"] or "", comp, r["golongan"] or "", status,
                           (r["pendaftar"] or "").strip())
+
+
+_VALID_FIRST = "CASE WHEN substr(coalesce(masa_berlaku,''),1,10) >= :today THEN 0 ELSE 1 END"
 
 
 def _like_escape(q: str) -> str:
@@ -123,7 +165,7 @@ class MedicineData:
         conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         self.db = conn
-        self._explainer = Explainer.__new__(Explainer)  # reuse its logic on our read-only connection
+        self._explainer = _StatusExplainer.__new__(_StatusExplainer)  # reuse its logic on our read-only connection
         self._explainer.db = conn
         self._lock = threading.Lock()
         self._yolo: dict[str, list[str]] | None = None
@@ -167,8 +209,8 @@ class MedicineData:
             "SELECT * FROM id_bpom_obat_terdaftar WHERE trim(coalesce(nama_produk,'')) <> '' "
             "AND (lower(nama_produk) LIKE :any ESCAPE '\\' OR lower(coalesce(komposisi,'')) LIKE :any ESCAPE '\\') "
             "ORDER BY CASE WHEN lower(nama_produk) LIKE :pre ESCAPE '\\' THEN 0 ELSE 1 END, "
-            "CASE WHEN status_izin='Berlaku' THEN 0 ELSE 1 END, length(nama_produk), nama_produk LIMIT :lim",
-            {"any": f"%{esc}%", "pre": f"{esc}%", "lim": int(limit)})
+            f"{_VALID_FIRST}, length(nama_produk), nama_produk LIMIT :lim",
+            {"any": f"%{esc}%", "pre": f"{esc}%", "lim": int(limit), "today": _today().isoformat()})
         return [_summary(r) for r in rows]
 
     def by_exact_names(self, names: list[str], per_name: int = 3) -> list[ProductSummary]:
@@ -176,10 +218,11 @@ class MedicineData:
         toks = sorted({n.strip().lower() for n in names if 3 <= len(n.strip()) <= 60})[:40]
         if not toks:
             return []
+        params = {f"t{i}": t for i, t in enumerate(toks)}
         rows = self._q(
-            f"SELECT * FROM id_bpom_obat_terdaftar WHERE lower(nama_produk) IN ({','.join('?' * len(toks))}) "
-            "ORDER BY CASE WHEN status_izin='Berlaku' THEN 0 ELSE 1 END, nama_produk LIMIT ?",
-            (*toks, per_name * len(toks)))
+            f"SELECT * FROM id_bpom_obat_terdaftar WHERE lower(nama_produk) IN ({','.join(':' + k for k in params)}) "
+            f"ORDER BY {_VALID_FIRST}, nama_produk LIMIT :lim",
+            {**params, "today": _today().isoformat(), "lim": per_name * len(toks)})
         return [_summary(r) for r in rows]
 
     def yolo_candidates(self, yolo_label: str) -> list[ProductSummary]:
@@ -195,10 +238,16 @@ class MedicineData:
         return sorted(found, key=lambda p: (p.status_izin != "Berlaku", p.name))
 
     # ---- explanation card
-    def explain(self, nie: str) -> dict:
-        """Explainer.explain() on the read-only database. Unknown NIE -> {'ditemukan': False, ...}."""
+    def explain(self, nie: str, today: date | None = None) -> dict:
+        """Explainer.explain() on the read-only database. Unknown NIE -> {'ditemukan': False, ...}.
+        Registration status is worked out from masa_berlaku and `today` (default: the real date)."""
         with self._lock:
-            return self._explainer.explain(normalize_nie(nie))
+            self._explainer.today = today or _today()
+            card = self._explainer.explain(normalize_nie(nie))
+        if card.get("ditemukan") and registration_status(self._masa_berlaku(card["nie"]), today) == "unknown":
+            card["izin_berlaku"] = None  # unknown is never valid
+            card["status_bpom"] = UNKNOWN_STATUS_TEXT
+        return card
 
     @staticmethod
     def to_text(card: dict) -> str:
@@ -246,10 +295,10 @@ class MedicineData:
         return res
 
     # ---- record for the existing Database page
-    def record(self, nie: str) -> dict | None:
+    def record(self, nie: str, today: date | None = None) -> dict | None:
         """Card + interactions mapped onto the record keys the Database page already renders.
         None when the NIE is unknown (the page's existing 'Record not found' path)."""
-        card = self.explain(nie)
+        card = self.explain(nie, today)
         if not card.get("ditemukan"):
             return None
         p = self.product(card["nie"])
@@ -280,7 +329,8 @@ class MedicineData:
             "side_effects": "\n".join(f"- {x}" for x in card["reaksi_umum"]),
             "interactions": interactions_text(inter),
             # data with no UI field yet (kept for the report / later use)
-            "nie": card["nie"], "status_izin": "Berlaku" if card["izin_berlaku"] else "Kedaluwarsa",
+            "nie": card["nie"],
+            "status_izin": STATUS_LABEL[registration_status(self._masa_berlaku(card["nie"]), today)],
             "izin_berlaku": card["izin_berlaku"], "masa_berlaku": self._masa_berlaku(card["nie"]),
             "snapshot_date": snap, "bentuk": card.get("bentuk"), "kemasan": card.get("kemasan"),
             "pendaftar": card.get("pendaftar"), "warna_golongan": card.get("warna_golongan"),
