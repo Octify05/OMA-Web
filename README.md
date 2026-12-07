@@ -68,11 +68,16 @@ Open `.env` and set what you need. **Never commit `.env`** (it is git-ignored).
 (it is unzipped there on first use; both files are git-ignored, about 10 MB zipped / 57 MB unzipped). Without it the app
 still runs: scanning works, and the Medicine Database page shows its "not reachable" message.
 
+Check it with one command. It exits with an error and says what to do if the zip is missing or broken:
+```
+python scripts/check_setup.py
+```
+
 ### 6. Check the installation (optional but recommended)
 ```
 python -m pytest -q
 ```
-All tests should pass (87 at the time of writing). Tests that need the medicine data skip when `data/oma/` is empty. The real-model accuracy test is skipped unless the dataset copy
+All tests should pass (92 at the time of writing). Tests that need the medicine data skip when `data/oma/` is empty. The real-model accuracy test is skipped unless the dataset copy
 from step "Train the package detector" exists.
 
 ### 7. Run the app
