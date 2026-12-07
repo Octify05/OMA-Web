@@ -1,0 +1,337 @@
+"""OMA medicine data: BPOM register snapshot, plain-language cards and DDInter interactions, keyed by NIE.
+
+Source: the OMA-datasets package (data/oma/oma_master.sqlite.zip, unzipped on first use). Read-only.
+
+Safety rules, enforced here and not in the UI:
+- An unknown NIE returns None / a not-found card. Nothing is guessed.
+- A missing explanation returns only what is known (ingredients without one are listed as such).
+- An empty interaction result means "no data", never "safe".
+- Registration (expiry) status is returned as data: izin_berlaku, masa_berlaku, status_izin.
+- No doses: the dosage section is always empty and dose-like text is never added.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import re
+import shutil
+import sqlite3
+import threading
+import zipfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from core.exceptions import OMAError
+from services.oma_kb.kb_penjelasan import ALIASES, KB, lookup
+from services.oma_kb.oma_explain import Explainer, combination_rules
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data" / "oma"
+DB_NAME = "oma_master.sqlite"
+ZIP_NAME = "oma_master.sqlite.zip"
+YOLO_MAP = ROOT / "data" / "vision_yolo_class_to_bpom_nie.csv"
+PROMPT_PATH = Path(__file__).resolve().parent / "oma_kb" / "prompt_penjelasan_ai.md"
+SNAPSHOT_DATE = "2026-09-07"
+SNAPSHOT_LABEL = "7 Sep 2026"
+SOURCE = (f"BPOM register snapshot {SNAPSHOT_LABEL} (third-party copy; check cekbpom.pom.go.id) · "
+          "explanations: OMA draft, pending pharmacist review · interactions: DDInter 2.0 (CC BY-NC-SA 4.0)")
+DDI_SOURCE = "DDInter 2.0, CC BY-NC-SA 4.0"
+
+
+class MedicineDataUnavailable(OMAError):
+    """The OMA-datasets database is missing or cannot be opened."""
+
+
+def normalize_nie(value: object) -> str:
+    """BPOM registration number key: uppercase, letters and digits only ('dtl 1111-641504 a1' -> 'DTL1111641504A1')."""
+    return re.sub(r"[^A-Z0-9]", "", str(value or "").upper())
+
+
+_unzip_lock = threading.Lock()
+
+
+def ensure_database(data_dir: Path = DATA_DIR) -> Path:
+    """Path of the SQLite file, unzipping it from the package zip on first use (only the expected member)."""
+    db = data_dir / DB_NAME
+    with _unzip_lock:
+        if db.is_file():
+            return db
+        z = data_dir / ZIP_NAME
+        if not z.is_file():
+            raise MedicineDataUnavailable(f"{DB_NAME} / {ZIP_NAME} not found in {data_dir}")
+        with zipfile.ZipFile(z) as zf:
+            member = next((n for n in zf.namelist() if Path(n).name == DB_NAME), None)
+            if member is None:
+                raise MedicineDataUnavailable(f"{ZIP_NAME} does not contain {DB_NAME}")
+            part = db.with_name(DB_NAME + ".part")
+            with zf.open(member) as src, open(part, "wb") as dst:  # written by name, never by archive path
+                shutil.copyfileobj(src, dst)
+            part.replace(db)
+    return db
+
+
+@dataclass(frozen=True)
+class ProductSummary:
+    nie: str
+    name: str
+    composition: str   # "PARACETAMOL, CAFFEINE" as registered; '' when BPOM lists none
+    golongan: str      # Obat bebas / Obat bebas terbatas / Obat keras / ...
+    status_izin: str   # Berlaku / Kedaluwarsa (as of the snapshot)
+
+
+@dataclass
+class InteractionResult:
+    """DDInter pairs for a product's ingredients. has_data False means NO DATA, never 'no interaction' or 'safe'."""
+    by_ingredient: dict[str, dict[str, list[str]]] = field(default_factory=dict)  # ingredient -> level -> partners
+    other_count: int = 0                     # Minor + Unknown pairs (counted, not listed)
+    unmapped: list[str] = field(default_factory=list)  # ingredients with no DDInter id: no data for them
+    combination_warnings: list[str] = field(default_factory=list)
+
+    @property
+    def has_data(self) -> bool:
+        return bool(self.by_ingredient) or self.other_count > 0
+
+    def count(self, level: str) -> int:
+        return sum(len(v.get(level, [])) for v in self.by_ingredient.values())
+
+
+def _summary(r) -> ProductSummary:
+    comp = ", ".join(p.strip() for p in (r["komposisi"] or "").split("|") if p.strip())
+    return ProductSummary(r["nie"], r["nama_produk"] or "", comp, r["golongan"] or "", r["status_izin"] or "")
+
+
+def _like_escape(q: str) -> str:
+    return q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+class MedicineData:
+    """Read-only access to the OMA master database. One instance is shared by the app (thread-safe via a lock)."""
+
+    def __init__(self, sqlite_path: Path | str):
+        path = Path(sqlite_path)
+        if not path.is_file():
+            raise MedicineDataUnavailable(f"{path} not found")
+        conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        self.db = conn
+        self._explainer = Explainer.__new__(Explainer)  # reuse its logic on our read-only connection
+        self._explainer.db = conn
+        self._lock = threading.Lock()
+        self._yolo: dict[str, list[str]] | None = None
+
+    @classmethod
+    def open_default(cls) -> "MedicineData":
+        return cls(ensure_database())
+
+    def _q(self, sql: str, params: tuple = ()) -> list[sqlite3.Row]:
+        with self._lock:
+            return self.db.execute(sql, params).fetchall()
+
+    # ---- products
+    def count(self) -> int:
+        return int(self._q("SELECT count(*) FROM id_bpom_obat_terdaftar")[0][0])
+
+    def product(self, nie: str) -> ProductSummary | None:
+        rows = self._q("SELECT * FROM id_bpom_obat_terdaftar WHERE nie=?", (normalize_nie(nie),))
+        return _summary(rows[0]) if rows else None
+
+    def search(self, query: str, limit: int = 25) -> list[ProductSummary]:
+        """Product name or registered composition contains the query. Prefix name matches first, valid before expired."""
+        q = (query or "").strip().lower()
+        if len(q) < 2:
+            return []
+        esc = _like_escape(q)
+        rows = self._q(
+            "SELECT * FROM id_bpom_obat_terdaftar WHERE trim(coalesce(nama_produk,'')) <> '' "
+            "AND (lower(nama_produk) LIKE :any ESCAPE '\\' OR lower(coalesce(komposisi,'')) LIKE :any ESCAPE '\\') "
+            "ORDER BY CASE WHEN lower(nama_produk) LIKE :pre ESCAPE '\\' THEN 0 ELSE 1 END, "
+            "CASE WHEN status_izin='Berlaku' THEN 0 ELSE 1 END, length(nama_produk), nama_produk LIMIT :lim",
+            {"any": f"%{esc}%", "pre": f"{esc}%", "lim": int(limit)})
+        return [_summary(r) for r in rows]
+
+    def by_exact_names(self, names: list[str], per_name: int = 3) -> list[ProductSummary]:
+        """Products whose registered name equals one of `names` (case-insensitive). Candidates only."""
+        toks = sorted({n.strip().lower() for n in names if 3 <= len(n.strip()) <= 60})[:40]
+        if not toks:
+            return []
+        rows = self._q(
+            f"SELECT * FROM id_bpom_obat_terdaftar WHERE lower(nama_produk) IN ({','.join('?' * len(toks))}) "
+            "ORDER BY CASE WHEN status_izin='Berlaku' THEN 0 ELSE 1 END, nama_produk LIMIT ?",
+            (*toks, per_name * len(toks)))
+        return [_summary(r) for r in rows]
+
+    def yolo_candidates(self, yolo_label: str) -> list[ProductSummary]:
+        """Candidate products for a detector class (data/vision_yolo_class_to_bpom_nie.csv). A hint, never an identification."""
+        if self._yolo is None:
+            mapping: dict[str, list[str]] = {}
+            if YOLO_MAP.is_file():
+                with YOLO_MAP.open(encoding="utf-8", newline="") as f:
+                    for row in csv.DictReader(f):
+                        mapping.setdefault(row["yolo_class"], []).append(normalize_nie(row["nie"]))
+            self._yolo = mapping
+        found = [p for p in (self.product(n) for n in self._yolo.get(yolo_label, [])) if p]
+        return sorted(found, key=lambda p: (p.status_izin != "Berlaku", p.name))
+
+    # ---- explanation card
+    def explain(self, nie: str) -> dict:
+        """Explainer.explain() on the read-only database. Unknown NIE -> {'ditemukan': False, ...}."""
+        with self._lock:
+            return self._explainer.explain(normalize_nie(nie))
+
+    @staticmethod
+    def to_text(card: dict) -> str:
+        return Explainer.to_text(card)
+
+    def _ingredients(self, nie: str) -> list[sqlite3.Row]:
+        return self._q(
+            "SELECT i.bahan_aktif_norm, i.bahan_aktif_asli, x.ddinter_id, x.nama_internasional_usan "
+            "FROM id_bpom_obat_bahan_aktif i LEFT JOIN ref_ingredient_crosswalk x "
+            "ON x.bahan_aktif_norm = i.bahan_aktif_norm WHERE i.nie=? ORDER BY i.urutan", (normalize_nie(nie),))
+
+    # ---- interactions
+    def interactions(self, nie: str) -> InteractionResult:
+        """DDInter pairs for the product's ingredients (via ref_ingredient_crosswalk) + combination_rules().
+        Major and Moderate partners are listed per ingredient; Minor and Unknown are counted."""
+        res = InteractionResult()
+        rows = self._ingredients(nie)
+        tags = [e["t"] for _, e in (lookup(r["bahan_aktif_norm"]) for r in rows) if e]
+        res.combination_warnings = combination_rules(tags, [r["bahan_aktif_norm"] for r in rows])
+        ids: dict[str, str] = {}
+        for r in rows:
+            name = (r["bahan_aktif_norm"] or r["bahan_aktif_asli"] or "").title()
+            if r["ddinter_id"]:
+                ids[r["ddinter_id"]] = name
+            elif name and name not in res.unmapped:
+                res.unmapped.append(name)
+        if not ids:
+            return res
+        marks = ",".join("?" * len(ids))
+        pairs = self._q(f"SELECT DDInterID_A, Drug_A, DDInterID_B, Drug_B, Level FROM safety_ddi_pairs_ddinter "
+                        f"WHERE DDInterID_A IN ({marks}) OR DDInterID_B IN ({marks})", (*ids, *ids))
+        for p in pairs:
+            for own, partner in ((p["DDInterID_A"], p["Drug_B"]), (p["DDInterID_B"], p["Drug_A"])):
+                if own not in ids:
+                    continue
+                if p["Level"] in ("Major", "Moderate"):
+                    lst = res.by_ingredient.setdefault(ids[own], {}).setdefault(p["Level"], [])
+                    if partner not in lst:
+                        lst.append(partner)
+                else:
+                    res.other_count += 1
+        for levels in res.by_ingredient.values():
+            for lst in levels.values():
+                lst.sort(key=str.lower)
+        return res
+
+    # ---- record for the existing Database page
+    def record(self, nie: str) -> dict | None:
+        """Card + interactions mapped onto the record keys the Database page already renders.
+        None when the NIE is unknown (the page's existing 'Record not found' path)."""
+        card = self.explain(nie)
+        if not card.get("ditemukan"):
+            return None
+        p = self.product(card["nie"])
+        inter = self.interactions(card["nie"])
+        status = (f"Status BPOM menurut snapshot data {SNAPSHOT_LABEL} (bukan data langsung): {card['status_bpom']}")
+        uses = ([card["ringkasan"], ""] if card.get("ringkasan") else [])
+        uses += [f"- {i['bahan']} ({i['golongan_bahan']}): {i['untuk_apa']} {i['cara_kerja']}" for i in card["isi"]]
+        uses += [f"- {k['bahan']}: " + (k["kelompok"] + ". " if k.get("kelompok") else "")
+                 + "Penjelasan sederhana belum tersedia." for k in card["belum_ada_penjelasan"]]
+        if card.get("pesan_belum_lengkap"):
+            uses += ["", card["pesan_belum_lengkap"]]
+        before = [status]
+        if card.get("arti_golongan"):
+            before.append(f"{card['golongan']}: {card['arti_golongan']}")
+        before += [f"- {x}" for x in card["hati_hati"] if x not in inter.combination_warnings]
+        warnings = ([card["status_bpom"]] if not card["izin_berlaku"] else [])
+        warnings += [f"- {x}" for x in card["segera_ke_dokter"]]
+        return {
+            # keys the page reads
+            "id": card["nie"], "name": card["nama"], "generic_name": p.composition if p else "",
+            "drug_class": card.get("golongan") or "", "source": SOURCE, "url": "",
+            "uses": "\n".join(uses).strip(),
+            "warnings": "\n".join(warnings).strip(),
+            "before_taking": "\n".join(before).strip(),
+            "dosage": "",  # never: OMA returns no doses
+            "side_effects": "\n".join(f"- {x}" for x in card["reaksi_umum"]),
+            "interactions": interactions_text(inter),
+            # data with no UI field yet (kept for the report / later use)
+            "nie": card["nie"], "status_izin": "Berlaku" if card["izin_berlaku"] else "Kedaluwarsa",
+            "izin_berlaku": card["izin_berlaku"], "masa_berlaku": self._masa_berlaku(card["nie"]),
+            "snapshot_date": SNAPSHOT_DATE, "bentuk": card.get("bentuk"), "kemasan": card.get("kemasan"),
+            "pendaftar": card.get("pendaftar"), "warna_golongan": card.get("warna_golongan"),
+            "lengkap": card.get("lengkap"), "catatan": card.get("catatan"), "card": card,
+            "interaction_data": inter,
+        }
+
+    def _masa_berlaku(self, nie: str) -> str:
+        rows = self._q("SELECT masa_berlaku FROM id_bpom_obat_terdaftar WHERE nie=?", (normalize_nie(nie),))
+        return (rows[0][0] or "")[:10] if rows else ""
+
+
+def interactions_text(inter: InteractionResult) -> str:
+    """Plain text for the record's Interactions section. Empty data reads as 'no data', never as safe."""
+    lines: list[str] = []
+    if inter.combination_warnings:
+        lines += ["Kombinasi bahan dalam produk ini:"] + [f"- {w}" for w in inter.combination_warnings] + [""]
+    if inter.has_data:
+        lines.append(f"Interaksi dengan obat lain ({DDI_SOURCE}):")
+        for ing, levels in inter.by_ingredient.items():
+            for level in ("Major", "Moderate"):
+                if levels.get(level):
+                    lines.append(f"- {ing}, {level} ({len(levels[level])}): " + ", ".join(levels[level]) + ".")
+        if inter.other_count:
+            lines.append(f"- {inter.other_count} pasangan lain (Minor atau tingkat tidak diketahui) tidak ditampilkan.")
+    else:
+        lines.append("Tidak ada data interaksi di DDInter untuk bahan produk ini. Artinya tidak ada data, "
+                     "bukan berarti aman.")
+    if inter.unmapped:
+        lines.append("Tidak ada data DDInter untuk: " + ", ".join(inter.unmapped)
+                     + ". Artinya tidak ada data, bukan berarti aman.")
+    lines.append("Data DDInter tidak lengkap: beberapa golongan obat tidak tercakup. Tanyakan apoteker.")
+    return "\n".join(lines).strip()
+
+
+# ---- optional AI rephrasing guard (not connected to any LLM; prompt_penjelasan_ai.md)
+_DOSE_NUM = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|ml|tablet|kaplet|kapsul|kali)\b", re.I)
+
+
+def ai_system_prompt() -> str:
+    """The system prompt block from prompt_penjelasan_ai.md."""
+    text = PROMPT_PATH.read_text(encoding="utf-8")
+    m = re.search(r"## System prompt\s*```\s*\n(.*?)```", text, re.S)
+    return m.group(1).strip() if m else ""
+
+
+def ai_user_message(card: dict, question: str = "") -> str:
+    return f"<kartu>{json.dumps(card, ensure_ascii=False)}</kartu>\nPertanyaan pengguna: {question or 'Jelaskan obat ini.'}"
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", "", s.lower().replace(",", "."))
+
+
+def check_rephrase(text: str, card: dict) -> list[str]:
+    """Post-checks from prompt_penjelasan_ai.md. Empty list = passed.
+    1. Every known ingredient named in the answer must be in the card (isi or belum_ada_penjelasan).
+    2. No number with mg/ml/tablet/kali unless it appears in the card."""
+    problems: list[str] = []
+    low = (text or "").lower()
+    named = [i["bahan"].lower() for i in card.get("isi", [])] + [k["bahan"].lower()
+                                                                  for k in card.get("belum_ada_penjelasan", [])]
+    allowed = set(named) | {ALIASES.get(n, n) for n in named}
+    for name in set(KB) | set(ALIASES):
+        if re.search(rf"\b{re.escape(name)}\b", low) and ALIASES.get(name, name) not in allowed and name not in allowed:
+            problems.append(f"bahan tidak ada di kartu: {name}")
+    card_text = _norm(json.dumps(card, ensure_ascii=False))
+    for m in _DOSE_NUM.findall(text or ""):
+        if _norm(m) not in card_text:
+            problems.append(f"angka/dosis tidak ada di kartu: {m}")
+    return problems
+
+
+def safe_rephrase(card: dict, ai_text: str | None) -> str:
+    """Use the AI text only if it passes every post-check; otherwise Explainer.to_text(card)."""
+    if not card.get("ditemukan") or not ai_text or not ai_text.strip() or check_rephrase(ai_text, card):
+        return Explainer.to_text(card)
+    return ai_text.strip()
