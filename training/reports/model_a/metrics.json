@@ -1,0 +1,442 @@
+{
+  "date": "2026-12-08",
+  "config": {
+    "data": "data/datasets/medicine_detection/data.yaml",
+    "source": "C:/Users/Fayyadh/Downloads/Medicine_Detection.v10i.yolo26",
+    "baseline": "models/medicine_detector.pt",
+    "near_duplicate_max_hamming": 4,
+    "train": {
+      "epochs": 60,
+      "patience": 15,
+      "imgsz": 640,
+      "batch": 16,
+      "optimizer": "AdamW",
+      "lr0": 0.0005,
+      "cos_lr": true,
+      "workers": 2,
+      "seed": 0
+    },
+    "app_confidence": 0.5,
+    "replace_rule": {
+      "_note": "Replace the app's model only if ALL hold on the TEST split",
+      "min_gain_mAP50_95": 0.02,
+      "mAP50_not_lower": true,
+      "max_class_drop_mAP50_95": 0.05
+    },
+    "example_mistakes": 10
+  },
+  "train_images": 612,
+  "baseline_valid": {
+    "mAP50": 0.9649,
+    "mAP50_95": 0.7955,
+    "precision": 0.9448,
+    "recall": 0.9299,
+    "per_class": {
+      "bodrex_bungkus": {
+        "precision": 0.9751,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.9615
+      },
+      "bodrexin_bungkus": {
+        "precision": 1.0,
+        "recall": 0.661,
+        "mAP50": 1.0,
+        "mAP50_95": 0.8505
+      },
+      "decolgen_bungkus": {
+        "precision": 0.8867,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.8366
+      },
+      "intunalf_bungkus": {
+        "precision": 0.981,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7062
+      },
+      "inza_bungkus": {
+        "precision": 0.8515,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.8012
+      },
+      "neo rheumacyl_ecer": {
+        "precision": 1.0,
+        "recall": 0.882,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7366
+      },
+      "oskadon_biasa_bungkus": {
+        "precision": 0.9956,
+        "recall": 0.8571,
+        "mAP50": 0.8515,
+        "mAP50_95": 0.6472
+      },
+      "oskadon_sp_bungkus": {
+        "precision": 0.9492,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.9683
+      },
+      "panadol extra_bungkus": {
+        "precision": 0.9629,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.9204
+      },
+      "panadol paracetamol_bungkus": {
+        "precision": 0.912,
+        "recall": 0.8654,
+        "mAP50": 0.9437,
+        "mAP50_95": 0.6499
+      },
+      "panadol_cold-Flu_bungkus": {
+        "precision": 0.8344,
+        "recall": 0.8571,
+        "mAP50": 0.8119,
+        "mAP50_95": 0.5636
+      },
+      "paramex_bungkus_luar": {
+        "precision": 0.9793,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.9439
+      },
+      "procold_bungkus": {
+        "precision": 0.8988,
+        "recall": 0.9091,
+        "mAP50": 0.901,
+        "mAP50_95": 0.7179
+      },
+      "ultraflu_bungkus": {
+        "precision": 1.0,
+        "recall": 0.9866,
+        "mAP50": 1.0,
+        "mAP50_95": 0.8337
+      }
+    }
+  },
+  "candidate_valid": {
+    "mAP50": 0.9607,
+    "mAP50_95": 0.8013,
+    "precision": 0.9481,
+    "recall": 0.9358,
+    "per_class": {
+      "bodrex_bungkus": {
+        "precision": 0.9848,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.9809
+      },
+      "bodrexin_bungkus": {
+        "precision": 0.9669,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.901
+      },
+      "decolgen_bungkus": {
+        "precision": 0.9298,
+        "recall": 0.8,
+        "mAP50": 0.967,
+        "mAP50_95": 0.735
+      },
+      "intunalf_bungkus": {
+        "precision": 0.9734,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.717
+      },
+      "inza_bungkus": {
+        "precision": 0.9643,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.8079
+      },
+      "neo rheumacyl_ecer": {
+        "precision": 0.9973,
+        "recall": 0.9286,
+        "mAP50": 0.9712,
+        "mAP50_95": 0.7401
+      },
+      "oskadon_biasa_bungkus": {
+        "precision": 0.9836,
+        "recall": 0.8571,
+        "mAP50": 0.8515,
+        "mAP50_95": 0.6579
+      },
+      "oskadon_sp_bungkus": {
+        "precision": 0.9564,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.9069
+      },
+      "panadol extra_bungkus": {
+        "precision": 0.9744,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.9851
+      },
+      "panadol paracetamol_bungkus": {
+        "precision": 0.9078,
+        "recall": 0.8219,
+        "mAP50": 0.9322,
+        "mAP50_95": 0.6521
+      },
+      "panadol_cold-Flu_bungkus": {
+        "precision": 0.8181,
+        "recall": 0.8571,
+        "mAP50": 0.8515,
+        "mAP50_95": 0.6083
+      },
+      "paramex_bungkus_luar": {
+        "precision": 0.9875,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.9677
+      },
+      "procold_bungkus": {
+        "precision": 0.9825,
+        "recall": 0.9091,
+        "mAP50": 0.901,
+        "mAP50_95": 0.7432
+      },
+      "ultraflu_bungkus": {
+        "precision": 0.8468,
+        "recall": 0.9277,
+        "mAP50": 0.976,
+        "mAP50_95": 0.8151
+      }
+    }
+  },
+  "baseline_test": {
+    "mAP50": 0.9885,
+    "mAP50_95": 0.7967,
+    "precision": 0.9616,
+    "recall": 0.922,
+    "per_class": {
+      "bodrex_bungkus": {
+        "precision": 0.9536,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7515
+      },
+      "bodrexin_bungkus": {
+        "precision": 0.9832,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.8057
+      },
+      "decolgen_bungkus": {
+        "precision": 0.9608,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7442
+      },
+      "intunalf_bungkus": {
+        "precision": 0.9756,
+        "recall": 0.8,
+        "mAP50": 0.967,
+        "mAP50_95": 0.8809
+      },
+      "inza_bungkus": {
+        "precision": 0.9405,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7663
+      },
+      "neo rheumacyl_ecer": {
+        "precision": 1.0,
+        "recall": 0.779,
+        "mAP50": 1.0,
+        "mAP50_95": 0.8129
+      },
+      "oskadon_biasa_bungkus": {
+        "precision": 0.9788,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.768
+      },
+      "oskadon_sp_bungkus": {
+        "precision": 0.9612,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.9257
+      },
+      "panadol extra_bungkus": {
+        "precision": 0.9566,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.8891
+      },
+      "panadol paracetamol_bungkus": {
+        "precision": 0.8978,
+        "recall": 0.8,
+        "mAP50": 0.967,
+        "mAP50_95": 0.7312
+      },
+      "panadol_cold-Flu_bungkus": {
+        "precision": 1.0,
+        "recall": 0.8617,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7262
+      },
+      "paramex_bungkus_luar": {
+        "precision": 0.9554,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.9554
+      },
+      "procold_bungkus": {
+        "precision": 0.9676,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7667
+      },
+      "ultraflu_bungkus": {
+        "precision": 0.9308,
+        "recall": 0.6667,
+        "mAP50": 0.9046,
+        "mAP50_95": 0.6296
+      }
+    }
+  },
+  "candidate_test": {
+    "mAP50": 0.9602,
+    "mAP50_95": 0.7655,
+    "precision": 0.94,
+    "recall": 0.9419,
+    "per_class": {
+      "bodrex_bungkus": {
+        "precision": 0.9533,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.6757
+      },
+      "bodrexin_bungkus": {
+        "precision": 1.0,
+        "recall": 0.9882,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7854
+      },
+      "decolgen_bungkus": {
+        "precision": 0.9762,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.6495
+      },
+      "intunalf_bungkus": {
+        "precision": 0.8405,
+        "recall": 0.8,
+        "mAP50": 0.802,
+        "mAP50_95": 0.6973
+      },
+      "inza_bungkus": {
+        "precision": 0.9693,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7779
+      },
+      "neo rheumacyl_ecer": {
+        "precision": 0.9898,
+        "recall": 0.75,
+        "mAP50": 0.9175,
+        "mAP50_95": 0.7886
+      },
+      "oskadon_biasa_bungkus": {
+        "precision": 0.9841,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7762
+      },
+      "oskadon_sp_bungkus": {
+        "precision": 0.9654,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.901
+      },
+      "panadol extra_bungkus": {
+        "precision": 0.9518,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.9168
+      },
+      "panadol paracetamol_bungkus": {
+        "precision": 0.8219,
+        "recall": 1.0,
+        "mAP50": 0.8333,
+        "mAP50_95": 0.7201
+      },
+      "panadol_cold-Flu_bungkus": {
+        "precision": 0.9878,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7025
+      },
+      "paramex_bungkus_luar": {
+        "precision": 0.9602,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 1.0
+      },
+      "procold_bungkus": {
+        "precision": 0.9652,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7224
+      },
+      "ultraflu_bungkus": {
+        "precision": 0.7944,
+        "recall": 0.648,
+        "mAP50": 0.8894,
+        "mAP50_95": 0.603
+      }
+    }
+  },
+  "replaced": false,
+  "kept_reasons": [
+    "mAP50-95 gain -0.0312 < required 0.02",
+    "mAP50 lower (0.9602 < 0.9885)",
+    "classes dropped more than 0.05: {'bodrex_bungkus': 0.0758, 'decolgen_bungkus': 0.0947, 'intunalf_bungkus': 0.1836}"
+  ],
+  "mistakes": [
+    {
+      "image": "IMG-20231110-WA0043_jpg.rf.2225b5d3343aff1bbf4f611824a2f692.jpg",
+      "mistakes": [
+        "extra box panadol paracetamol_bungkus (0.81)"
+      ],
+      "picture": "training/reports/model_a/mistakes/01_IMG-20231110-WA0043_jpg.rf.2225b5d3343af.jpg"
+    },
+    {
+      "image": "IMG_20231020_104105_jpg.rf.72e32eeb6a4582bbf84fb39ccc9d2df2.jpg",
+      "mistakes": [
+        "extra box ultraflu_bungkus (0.55)"
+      ],
+      "picture": "training/reports/model_a/mistakes/02_IMG_20231020_104105_jpg.rf.72e32eeb6a458.jpg"
+    },
+    {
+      "image": "IMG_20231026_160000_jpg.rf.730af38903993e0e2bad64f3c91bc67d.jpg",
+      "mistakes": [
+        "missed intunalf_bungkus"
+      ],
+      "picture": "training/reports/model_a/mistakes/03_IMG_20231026_160000_jpg.rf.730af38903993.jpg"
+    },
+    {
+      "image": "photo_2023-10-20_10-34-26_JPG.rf.c8a47c230efe9da6ece189ab6e991bb0.jpg",
+      "mistakes": [
+        "missed ultraflu_bungkus"
+      ],
+      "picture": "training/reports/model_a/mistakes/04_photo_2023-10-20_10-34-26_JPG.rf.c8a47c2.jpg"
+    },
+    {
+      "image": "photo_2023-10-20_10-36-38_JPG.rf.6eff3b0d89372ac28342b838747b9c6f.jpg",
+      "mistakes": [
+        "missed panadol_cold-Flu_bungkus"
+      ],
+      "picture": "training/reports/model_a/mistakes/05_photo_2023-10-20_10-36-38_JPG.rf.6eff3b0.jpg"
+    }
+  ],
+  "test_images_with_a_mistake": 5,
+  "mistakes_model": "baseline"
+}

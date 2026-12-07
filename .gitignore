@@ -20,3 +20,4 @@ data/oma/*.jsonl
 data/oma/*.csv
 data/oma/official/
 data/oma/rebuilt/
+models/baseline/
