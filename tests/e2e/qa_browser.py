@@ -141,7 +141,7 @@ def db_checks(pg, dialogs: list[str]) -> None:
     check("Functional", "Empty state shown", pg.get_by_text("Start typing").first.is_visible())
     box.fill("paracetamol"); box.press("Enter"); wait_text(pg, "result(s)"); settle(pg)
     body = pg.inner_text("body")
-    check("Functional", "Search 'paracetamol' returns records", "result(s)" in body and "Paracetamol" in body)
+    check("Functional", "Search 'paracetamol' returns records", "result(s)" in body and "paracetamol" in body.lower())
     shot(pg, "09_db_results")
     pg.get_by_role("button", name="View").first.click(); wait_text(pg, "Back to search"); settle(pg)
     body = pg.inner_text("body")
@@ -216,7 +216,7 @@ def run(base: str, headless: bool) -> None:
         else:
             try:
                 pg.get_by_text("result(s)").first.wait_for(state="visible", timeout=30000)
-                ok = "Paracetamol" in pg.inner_text("body")
+                ok = "paracetamol" in pg.inner_text("body").lower()  # BPOM names are uppercase
             except Exception:
                 ok = False
             check("Functional", "Home search pill opens database results", ok)
