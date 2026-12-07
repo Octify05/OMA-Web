@@ -22,6 +22,14 @@ with c:
 with d:
     ui.html(ui.card("Parsing", "Simple, transparent rules look for a strength such as 500 mg, an expiry date, a batch "
                     "number and a BPOM-style registration number. Anything not found is left empty, never guessed.", "⚙"))
+st.write("")
+ui.html(ui.card("Package recognition (AI model)", "A YOLO26 object detector, trained by the OMA project on a public "
+                "photo dataset (\"Medicine Detection\" v10 by innovisionaries-team on Roboflow Universe, CC BY 4.0), "
+                "recognises 14 Indonesian over-the-counter "
+                "packages from their design: Bodrex, Bodrexin, Decolgen, Intunal F, Inza, Neo Rheumacyl, Oskadon, "
+                "Oskadon SP, Panadol Extra, Panadol Paracetamol, Panadol Cold & Flu, Paramex, Procold and Ultraflu. "
+                "Only matches with at least 50% confidence are shown. Any other medicine is not recognised, or may be "
+                "given a look-alike name, so the name is always marked Unverified.", "◎"))
 
 ui.html('<h2 class="oma-h2">Information verification</h2>')
 e, f = st.columns(2, gap="medium")

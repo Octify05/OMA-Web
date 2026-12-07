@@ -11,3 +11,8 @@ data/processed/*
 !data/processed/.gitkeep
 qa_evidence/
 *.code-workspace
+# Detector training files (the app only needs models/medicine_detector.pt)
+.venv-train/
+data/datasets/
+runs/
+yolo26*.pt

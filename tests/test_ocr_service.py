@@ -91,3 +91,54 @@ def test_no_rotation_when_upright_read_is_useful(monkeypatch):
     monkeypatch.setattr(ocr_service, "_read_gray", lambda g, m=0.3: [OcrLine("Alphacetin 500 mg", 0.9)])
     _, _, rot = ocr_service.scan_with_details(PNG, 1000)
     assert rot == 0
+
+
+def _l(text, x1, y1, x2, y2, conf=0.9):
+    return OcrLine(text, conf, (x1, y1, x2, y2))
+
+
+def test_strength_box_joins_name_on_same_row_across_usp_box():
+    lines = [_l("Dhydrocodeine Bitartrate*", 930, 1174, 1526, 1239), _l("USP", 1540, 1176, 1650, 1230),
+             _l("7.5 mg", 1790, 1180, 1943, 1237), _l("to 10 mL)", 50, 1180, 400, 1240),
+             _l("Chlorpheniramine Maleate, USP", 931, 1293, 1657, 1359), _l("2 mg", 1830, 1300, 1937, 1360)]
+    texts = [l.text for l in ocr_service.merge_strength_boxes(lines)]
+    assert "Dhydrocodeine Bitartrate* USP 7.5 mg" in texts
+    assert "Chlorpheniramine Maleate, USP 2 mg" in texts
+    assert "to 10 mL)" in texts and "7.5 mg" not in texts and "USP" not in texts  # other column untouched
+
+
+def test_strength_box_not_joined_to_other_row_or_line_with_strength():
+    lines = [_l("Paracetamol", 0, 0, 200, 40), _l("500 mg", 300, 100, 400, 140),     # different row
+             _l("Ibuprofen 200 mg", 0, 200, 300, 240), _l("5 mg", 400, 200, 460, 240)]  # left already has one
+    assert [l.text for l in ocr_service.merge_strength_boxes(lines)] == [l.text for l in lines]
+
+
+def test_small_photo_is_enlarged_for_ocr():
+    cv2 = pytest.importorskip("cv2")
+    np = pytest.importorskip("numpy")
+    ok, buf = cv2.imencode(".png", np.full((388, 515, 3), 255, np.uint8))
+    out = ocr_service.preprocess(buf.tobytes(), max_side=2000)
+    assert max(out.shape) == round(515 * 3)  # capped at 3x
+
+
+def test_noisy_rotation_does_not_replace_short_upright_read(monkeypatch):
+    """Regression: an upright read 'Paadol' was replaced by a 180-degree read of noise with a higher raw score."""
+    import numpy as np
+    reads = iter([[OcrLine("Paadol", 0.62), OcrLine("Panador", 0.46)],        # upright, quality 6.9
+                  [OcrLine("1", 0.38)], [OcrLine("Jopeued", 0.7), OcrLine("Dope", 0.9), OcrLine("4ed", 0.41)],
+                  [OcrLine("1", 0.9)]])                                          # 180: quality 9.8 < 1.5 x 6.9
+    monkeypatch.setattr(ocr_service, "preprocess", lambda b: np.zeros((10, 10), np.uint8))
+    monkeypatch.setattr(ocr_service, "_read_gray", lambda g, m=0.3: next(reads))
+    _, lines, rot = ocr_service.scan_with_details(PNG, 1000)
+    assert rot == 0 and lines[0].text == "Paadol"
+
+
+def test_confident_symbols_still_trigger_rotation(monkeypatch):
+    """Regression: an enlarged sideways label read as '; %', '|', 'g' (avg confidence 0.69) skipped rotation."""
+    import numpy as np
+    good = [OcrLine("Alphacetin 500 mg", 0.75), OcrLine("EXP 03/2027", 0.98)]
+    reads = iter([[OcrLine("; %", 0.74), OcrLine("|", 0.83), OcrLine("g", 0.49)], [], [], good])
+    monkeypatch.setattr(ocr_service, "preprocess", lambda b: np.zeros((10, 10), np.uint8))
+    monkeypatch.setattr(ocr_service, "_read_gray", lambda g, m=0.3: next(reads))
+    parsed, _, rot = ocr_service.scan_with_details(PNG, 1000)
+    assert rot == 270 and parsed.fields.strength == "500 mg"

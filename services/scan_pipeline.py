@@ -1,7 +1,8 @@
-"""Orchestrates a scan: validate -> OpenCV -> EasyOCR -> parse -> expiry -> corpus candidates.
+"""Orchestrates a scan: validate -> OpenCV -> EasyOCR -> parse -> package detector -> expiry -> corpus candidates.
 UI-independent. Nothing here confirms identity or verifies BPOM."""
 from __future__ import annotations
 
+import logging
 import re
 import time
 from dataclasses import dataclass, field
@@ -9,7 +10,9 @@ from datetime import date
 
 from sqlalchemy.engine import Engine
 
-from services import drug_search
+from data_pipeline.normalizer import normalize_text
+from services import detection_service, drug_search, name_finder
+from services.detection_service import Detection, DetectorUnavailableError
 from services.expiry_service import ExpiryResult, expiry_status, parse_expiry
 from services.label_parser import ParsedLabel
 from services.ocr_service import OcrLine, scan_with_details
@@ -30,18 +33,63 @@ class ScanReport:
     elapsed_s: float = 0.0
     bpom_status: str = BPOM_STATUS
     notes: list[str] = field(default_factory=list)
+    detections: list[Detection] = field(default_factory=list)
+    detector_ran: bool = False
+    name_in_text: bool = False  # the detected brand word also appears in the OCR text
+    name_source: str = ""  # "detector" | "label_text" (known brand in OCR text) | "largest_text" | ""
+
+
+def _detect_package(image_bytes: bytes, rep: ScanReport) -> None:
+    """Fill rep.detections and the candidate medicine name. Detector problems never break the scan."""
+    try:
+        rep.detections = detection_service.detect(image_bytes)
+        rep.detector_ran = True
+    except DetectorUnavailableError as e:
+        rep.notes.append(str(e))
+        return
+    except Exception:
+        logging.getLogger("oma.scan").exception("Package detector failed")
+        rep.notes.append("Pengenalan kemasan gagal; nama obat tidak dapat dikenali dari gambar.")
+        return
+    if not rep.detections:
+        return
+    top = rep.detections[0]
+    rep.parsed.fields.brand_name = top.name
+    rep.name_source = "detector"
+    brand_word = normalize_text(top.name).split()[0]
+    rep.name_in_text = brand_word in normalize_text(rep.parsed.raw_text).split()
+    others = sorted({d.name for d in rep.detections[1:]} - {top.name})
+    if others:
+        rep.notes.append("Lebih dari satu kemasan dikenali: " + ", ".join([top.name, *others]) + ". Periksa nama yang benar.")
+
+
+def _name_from_text(rep: ScanReport) -> None:
+    """No package recognised: look for a known brand in the OCR text, else take the largest text on the label."""
+    brand = name_finder.brand_in_text(rep.parsed.raw_text, list(detection_service.DISPLAY_NAMES.values()))
+    if brand:
+        rep.parsed.fields.brand_name, rep.name_source = brand, "label_text"
+        return
+    big = name_finder.largest_text_name(rep.lines)
+    if big:
+        rep.parsed.fields.brand_name, rep.name_source = big, "largest_text"
 
 
 def run_scan(image_bytes: bytes, max_bytes: int, engine: Engine | None = None,
              today: date | None = None) -> ScanReport:
     """Raises InvalidUploadError / OMAError / OcrUnavailableError for the UI to show; never fakes output."""
     t0 = time.time()
-    parsed, lines, rotation = scan_with_details(image_bytes, max_bytes)
+    parsed, lines, rotation = scan_with_details(image_bytes, max_bytes)  # validates the upload first
     expiry = expiry_status(parse_expiry(parsed.expiry_text), today or date.today())
     rep = ScanReport(parsed=parsed, lines=lines, expiry=expiry, rotation=rotation,
                      avg_confidence=(sum(l.confidence for l in lines) / len(lines)) if lines else None)
-    if engine is not None and lines:
+    _detect_package(image_bytes, rep)
+    if not rep.name_source:
+        _name_from_text(rep)
+    name = rep.parsed.fields.brand_name
+    if engine is not None and (lines or name):
         tokens = _WORD.findall(parsed.raw_text)
+        if name:
+            tokens += [name, name.split()[0]]
         try:
             rep.candidates = drug_search.find_exact_names(engine, tokens)
         except Exception:  # DB down must not break the scan result

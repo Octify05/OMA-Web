@@ -51,8 +51,8 @@ with c:
 ui.html('<h2 class="oma-h2">What OMA does</h2>')
 f1, f2, f3 = st.columns(3, gap="medium")
 with f1:
-    ui.html(ui.card("Reads the package", "Extracts strength, expiry date, batch and registration number from a photo "
-                    "using OpenCV and EasyOCR.", "▣"))
+    ui.html(ui.card("Reads the package", "Recognises 14 common Indonesian packages with a trained AI model, and reads "
+                    "strength, expiry date, batch and registration number with OpenCV and EasyOCR.", "▣"))
 with f2:
     ui.html(ui.card("Checks expiry", "Turns a printed date into a clear status. An unreadable date is shown as unknown, "
                     "never as valid.", "◷"))

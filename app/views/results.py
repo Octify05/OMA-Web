@@ -24,10 +24,39 @@ with left:
     exp_status = {ExpiryStatus.VALID: "review", ExpiryStatus.EXPIRING_SOON: "review",
                   ExpiryStatus.EXPIRED: "review", ExpiryStatus.UNKNOWN: "none"}[rep.expiry.status]
     exp_value = rep.expiry.expiry_date.strftime("%d %b %Y") if rep.expiry.expiry_date else ""
+    dets = getattr(rep, "detections", [])  # reports made before the detector existed have no such field
+    source = getattr(rep, "name_source", "detector" if dets else "")
+    if source == "detector":
+        name_row = ui.field_row(
+            "Medicine name", f.brand_name, "unverified",
+            f"Recognised from the package design ({dets[0].confidence * 100:.0f}% confidence)."
+            + (" The name also appears in the label text." if rep.name_in_text else "")
+            + " The model knows 14 Indonesian packages only.")
+    elif source == "label_text":
+        name_row = ui.field_row("Medicine name", f.brand_name, "unverified",
+                                "Read from the label text: it matches a brand OMA knows. The exact product "
+                                "variant was not identified. Check the package.")
+    elif source == "largest_text":
+        name_row = ui.field_row("Medicine name", f.brand_name, "review",
+                                "Largest text on the label, which is usually the product name. OMA could not "
+                                "confirm it. Check the package.")
+    elif getattr(rep, "detector_ran", False):
+        name_row = ui.field_row("Medicine name", "", "none", "Package not recognised, and no product name was found "
+                                "in the label text. See possible matches below.")
+    else:
+        name_row = ui.field_row("Medicine name", "", "none", "Package recognition is unavailable. See possible matches.")
+    ings = getattr(p, "ingredients", [])
+    if ings:
+        ing_row = ui.field_row("Active ingredient", "; ".join(f"{n} {s}" for n, s in ings), "unverified",
+                               "Read from the composition lines of the label, as printed.")
+    else:
+        ing_row = ui.field_row("Active ingredient", "", "none", "No composition line (ingredient with its strength) "
+                               "was found in the label text.")
     rows = [
-        ui.field_row("Medicine name", "", "none", "Not extracted from the label automatically. See possible matches."),
-        ui.field_row("Active ingredient", "", "none", "Not extracted from the label automatically."),
-        ui.field_row("Strength", f.strength, "unverified" if f.strength else "none"),
+        name_row,
+        ing_row,
+        ui.field_row("Strength", f.strength, "unverified" if f.strength else "none",
+                     "One per active ingredient, in the same order." if len(ings) > 1 else ""),
         ui.field_row("Dosage form", f.dosage_form, "unverified" if f.dosage_form else "none"),
         ui.field_row("BPOM registration number", f.bpom_number, "pending" if f.bpom_number else "none",
                      "Read from the label only. Registry verification is not available yet." if f.bpom_number
@@ -44,6 +73,12 @@ with right:
             f'<p>Average over {len(rep.lines)} text lines &middot; {rep.elapsed_s:.1f}s'
             f'{f" &middot; rotated {rep.rotation}&deg;" if rep.rotation else ""}</p></div>')
     st.write("")
+    if dets:
+        ui.html(f'<div class="g-card"><div class="oma-eyebrow">Package recognition</div>'
+                f'<div class="g-big">{dets[0].confidence * 100:.0f}%</div>'
+                f'<p>{esc(", ".join(f"{d.name} {d.confidence * 100:.0f}%" for d in dets))} &middot; '
+                'a look-alike match, not proof of identity</p></div>')
+        st.write("")
     for w in p.warnings + rep.notes:
         ui.notice(w, info=True)
         st.write("")

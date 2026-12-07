@@ -3,8 +3,8 @@
 Medicine-label reader and plain-language Indonesian medicine information. Informational only; not medical advice.
 Pharmasis is a reference only; OMA is an independent application.
 
-**Status:** working prototype. OCR label scan + a read-only medicine database in a Streamlit web UI
-(browser-tested, see [QA_REPORT.md](QA_REPORT.md)). The Phase 1 data audit is NOT complete.
+**Status:** working prototype. OCR label scan, a trained package detector (14 Indonesian medicines) and a
+read-only medicine database in a Streamlit web UI (browser-tested, see [QA_REPORT.md](QA_REPORT.md)). The Phase 1 data audit is NOT complete.
 See [CHANGELOG.md](CHANGELOG.md) for what exists and what does not.
 
 ---
@@ -41,9 +41,14 @@ If PowerShell blocks activation: `Set-ExecutionPolicy -Scope CurrentUser RemoteS
 ### 4. Install dependencies
 ```
 pip install -r requirements.txt
+pip install --no-deps ultralytics==8.4.230
 ```
 This installs Streamlit, OpenCV (headless), EasyOCR (with PyTorch CPU), SQLAlchemy, pandas, rapidfuzz, pytest and
 Playwright (Playwright is only needed for browser QA). It takes several minutes the first time.
+
+The second line adds Ultralytics, which runs the package detector. `--no-deps` is deliberate: Ultralytics would
+otherwise install `opencv-python`, which clashes with `opencv-python-headless`. Its other dependencies are already in
+`requirements.txt`. Without it the app still runs; scans then say package recognition is unavailable.
 
 ### 5. Configure the environment
 ```
@@ -66,7 +71,8 @@ Open `.env` and set what you need. **Never commit `.env`** (it is git-ignored).
 ```
 python -m pytest -q
 ```
-All tests should pass (41 at the time of writing).
+All tests should pass (66 at the time of writing). The real-model accuracy test is skipped unless the dataset copy
+from step "Train the package detector" exists.
 
 ### 7. Run the app
 ```
@@ -82,6 +88,7 @@ Open **http://localhost:8501**. To use another port: `streamlit run app/main.py 
 ### 8. Try it
 1. Open **scan**, drag in a clear JPG/PNG photo of a medicine label (max 8 MB, max 50 megapixels).
 2. Click **Scan Medicine**. The **results** page shows what was read, each field labelled Unverified / Pending / Not detected.
+   If the package is one of the 14 the detector knows, its name appears with the detector's confidence.
 3. Open **database** and search a medicine name (for example `paracetamol`).
 
 ---
@@ -101,7 +108,10 @@ Open **http://localhost:8501**. To use another port: `streamlit run app/main.py 
 ## Project layout
 ```
 app/                 Streamlit UI: main.py (shell + navigation), views/ (5 pages), components/, styles/oma.css
-services/            OCR (ocr_service), label parser, scan pipeline, drug search, expiry, matching, validators
+services/            OCR (ocr_service), package detector (detection_service), label parser, scan pipeline,
+                     drug search, expiry, matching, validators
+models/              medicine_detector.pt (trained weights) + medicine_detector.json (classes, scores, dataset credit)
+training/            prepare_dataset.py, train_detector.py, requirements-train.txt
 core/                config, security (upload validation), logging, exceptions
 database/            SQLAlchemy models/repositories (local SQLite)
 data_pipeline/       audit CLI, CSV importer, PostgreSQL inspector, normalizers
@@ -119,6 +129,36 @@ python tests/e2e/qa_browser.py --headless
 It uses the Microsoft Edge already installed on Windows (no browser download), writes screenshots and
 `results.json` to `qa_evidence/`, and uses synthetic label images only.
 
+## Train the package detector (optional)
+The trained weights are already in `models/`. Retrain only to change or extend the model.
+
+1. Download the dataset [Medicine Detection v10](https://universe.roboflow.com/innovisionaries-team-bbj4a/medicine-detection-d4vem)
+   (Roboflow Universe, CC BY 4.0) in **YOLO26** format and unzip it, e.g. to `Downloads/Medicine_Detection.v10i.yolo26`.
+2. Create a separate training environment, so the app keeps its CPU-only PyTorch:
+   ```
+   python -m venv .venv-train
+   .venv-train\Scripts\activate
+   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128   # NVIDIA GPU; skip for CPU
+   pip install -r training/requirements-train.txt
+   ```
+3. Copy the dataset into `data/datasets/medicine_detection/` and remove leaked photos. The source folder is only read.
+   Training copies of photos that also appear in valid/test are left out, so scores measure unseen photos:
+   ```
+   python training/prepare_dataset.py --src <path-to-unzipped-dataset>
+   ```
+4. Train and evaluate (about 10 minutes on an RTX 4060 laptop GPU; use `--device cpu` without a GPU):
+   ```
+   python training/train_detector.py --model yolo26n.pt --epochs 100 --device 0
+   ```
+   This writes `models/medicine_detector.pt` and `models/medicine_detector.json`. Curves and confusion matrices go to
+   `runs/detect/` (git-ignored).
+
+Current model (`yolo26n`, trained 2026-12-08): test mAP50 0.989, mAP50-95 0.796. On the 37 single-package test photos at
+the app's 50% threshold: 34 named correctly, 3 not recognised, 0 given a wrong name.
+
+Licence note: Ultralytics is AGPL-3.0. Offering the app to others over a network may require publishing its source
+under AGPL or buying an Ultralytics licence. The dataset is CC BY 4.0 and must be credited (done on the About page).
+
 ## Phase 1: audit your data (read-only)
 Put source files in `data/raw/` (never modified), then:
 ```
@@ -129,7 +169,10 @@ This writes `data/processed/AUDIT.md`. Use it to define the column mapping for
 `data_pipeline.csv_importer.import_medicines_csv`. All imported records are `unverified`.
 
 ## Known limitations
-- Medicine name and active ingredient are NOT extracted from labels. The Results page only lists database records whose name equals a word read from the label (text match, not identification).
+- Medicine name, in order of preference: (1) the package detector, which knows 14 Indonesian over-the-counter boxed packs (not blister strips); (2) one of those brands found in the label text, tolerating small OCR errors; (3) the largest text on the label. Each is marked Unverified or Needs review, with its source.
+- The detector was tested on 43 photos from the same dataset as its training photos. Accuracy on other cameras, lighting and package versions is unmeasured.
+- Active ingredients are read only from composition lines that show evidence of being one (a USP/BP mark, a salt name such as "maleate", or a cue such as "contains" / "mengandung"). Other layouts give no ingredient.
+- Small photos are enlarged for OCR. This makes scans slower: about 15-70 s on this low-memory test machine, and up to 2 minutes for the first scan after a server start.
 - BPOM numbers are read from labels but never verified (no verified dataset or official source yet; shown as "Pending").
 - The reference database is third-party, mostly US-oriented drug monographs. It is unverified and not an official Indonesian source.
 - No AI explanations, text-to-speech or RAG yet.

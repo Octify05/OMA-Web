@@ -16,6 +16,9 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 EV = ROOT / "qa_evidence"
+# A held-out test photo (Paramex) from the Roboflow dataset copy made by training/prepare_dataset.py.
+PACKAGE_PHOTO = (ROOT / "data" / "datasets" / "medicine_detection" / "test" / "images"
+                 / "20231107_153608_jpg.rf.ed2a66097011b770a3c1125707535557.jpg")
 EV.mkdir(exist_ok=True)
 RESULTS: list[dict] = []
 CONSOLE: list[str] = []
@@ -132,6 +135,37 @@ def do_scan(pg, f: Path, wait_results: bool = True) -> None:
         pg.wait_for_timeout(1000)
 
 
+def db_checks(pg, dialogs: list[str]) -> None:
+    """Search, record detail, no-result, XSS and SQLi checks. Needs a reachable medicine database."""
+    box = pg.get_by_placeholder("e.g. paracetamol")
+    check("Functional", "Empty state shown", pg.get_by_text("Start typing").first.is_visible())
+    box.fill("paracetamol"); box.press("Enter"); wait_text(pg, "result(s)"); settle(pg)
+    body = pg.inner_text("body")
+    check("Functional", "Search 'paracetamol' returns records", "result(s)" in body and "Paracetamol" in body)
+    shot(pg, "09_db_results")
+    pg.get_by_role("button", name="View").first.click(); wait_text(pg, "Back to search"); settle(pg)
+    body = pg.inner_text("body")
+    check("Functional", "Record detail with Unverified label", "Unverified" in body and "Uses" in body)
+    check("Functional", "No raw JSON artifacts in record text", '["' not in body and '","' not in body)
+    check("UI/UX", "No heading anchor-link icons", pg.locator("[data-testid='stHeaderActionElements']:visible").count() == 0)
+    check("Functional", "Dosage labelled as quoted from source", "as quoted from the source" in body)
+    shot(pg, "10_db_detail")
+    pg.get_by_role("button", name="Back to search").click(); wait_text(pg, "Search by medicine"); settle(pg)
+    box = pg.get_by_placeholder("e.g. paracetamol")
+    box.fill("zzzzqqnotadrug"); box.press("Enter"); wait_text(pg, "No results"); settle(pg)
+    check("Functional", "No-result state", pg.get_by_text("No results").first.is_visible())
+    shot(pg, "11_db_noresult")
+    xss = "<img src=x onerror=alert(1)><script>alert(2)</script>"
+    box.fill(xss); box.press("Enter"); wait_text(pg, "No results"); settle(pg)
+    check("Security", "XSS payload in search: no dialog, no injected element",
+          not dialogs and pg.locator("img[src='x']").count() == 0 and pg.locator("script", has_text="alert(2)").count() == 0, f"dialogs={dialogs}")
+    sqli = "'; DROP TABLE masterdata.drugs;--"
+    box.fill(sqli); box.press("Enter"); wait_text(pg, "No results"); settle(pg)
+    check("Security", "SQLi string handled as literal (no error shown)", "Search failed" not in pg.inner_text("body"))
+    box.fill("a"); box.press("Enter"); settle(pg)
+    check("Functional", "1-char query handled", "Search failed" not in pg.inner_text("body"))
+
+
 def run(base: str, headless: bool) -> None:
     files = write_files()
     with sync_playwright() as p:
@@ -177,12 +211,15 @@ def run(base: str, headless: bool) -> None:
         check("UI/UX", "Home search pill visible", pill.is_visible())
         pill.fill("paracetamol")
         pill.press("Enter")
-        try:
-            pg.get_by_text("result(s)").first.wait_for(state="visible", timeout=30000)
-            ok = "Paracetamol" in pg.inner_text("body")
-        except Exception:
-            ok = False
-        check("Functional", "Home search pill opens database results", ok)
+        if wait_text(pg, "not reachable", 15000):
+            log("SKIP home search pill result check: the medicine database is not reachable")
+        else:
+            try:
+                pg.get_by_text("result(s)").first.wait_for(state="visible", timeout=30000)
+                ok = "Paracetamol" in pg.inner_text("body")
+            except Exception:
+                ok = False
+            check("Functional", "Home search pill opens database results", ok)
         shot(pg, "01b_home_search_to_database")
 
         # ---------------- Scan: validation
@@ -245,6 +282,7 @@ def run(base: str, headless: bool) -> None:
         check("Functional", "Raw OCR text visible", "ZETAMOL" in pg.inner_text("body"))
         # corpus candidates (name equals corpus name?)  informational
         check("Functional", "Candidate section rendered", "Possible matches in the reference database" in pg.inner_text("body"))
+        check("Functional", "Text-only label: no package name invented", "Package not recognised" in body)
 
         log("Scanning a rotated label")
         t = time.time()
@@ -252,6 +290,20 @@ def run(base: str, headless: bool) -> None:
         body = pg.inner_text("body")
         check("Functional", "Rotated label recovered (auto-rotate)", "500 mg" in body and "diputar" in body, f"{time.time() - t:.1f}s")
         shot(pg, "07_results_rotated")
+
+        # ---------------- Package detector on a real held-out photo (local dataset copy; skipped if absent)
+        if PACKAGE_PHOTO.is_file():
+            log("Scanning a real package photo (detector)")
+            t = time.time()
+            do_scan(pg, PACKAGE_PHOTO)
+            body = pg.inner_text("body")
+            check("Functional", "Package photo: name recognised as Paramex, marked Unverified",
+                  "Paramex" in body and "Recognised from the package design" in body
+                  and "package recognition" in body.lower(),  # eyebrow is uppercased by CSS
+                  f"{time.time() - t:.1f}s")
+            shot(pg, "07b_results_package_detected")
+        else:
+            log(f"SKIP package photo check: {PACKAGE_PHOTO} not found (run training/prepare_dataset.py)")
 
         log("Scanning a blank image")
         do_scan(pg, files["blank.png"])
@@ -262,33 +314,12 @@ def run(base: str, headless: bool) -> None:
         # ---------------- Database
         log("Testing database search")
         nav_click(pg, "database")
-        box = pg.get_by_placeholder("e.g. paracetamol")
-        check("Functional", "Empty state shown", pg.get_by_text("Start typing").first.is_visible())
-        box.fill("paracetamol"); box.press("Enter"); wait_text(pg, "result(s)"); settle(pg)
-        body = pg.inner_text("body")
-        check("Functional", "Search 'paracetamol' returns records", "result(s)" in body and "Paracetamol" in body)
-        shot(pg, "09_db_results")
-        pg.get_by_role("button", name="View").first.click(); wait_text(pg, "Back to search"); settle(pg)
-        body = pg.inner_text("body")
-        check("Functional", "Record detail with Unverified label", "Unverified" in body and "Uses" in body)
-        check("Functional", "No raw JSON artifacts in record text", '["' not in body and '","' not in body)
-        check("UI/UX", "No heading anchor-link icons", pg.locator("[data-testid='stHeaderActionElements']:visible").count() == 0)
-        check("Functional", "Dosage labelled as quoted from source", "as quoted from the source" in body)
-        shot(pg, "10_db_detail")
-        pg.get_by_role("button", name="Back to search").click(); wait_text(pg, "Search by medicine"); settle(pg)
-        box = pg.get_by_placeholder("e.g. paracetamol")
-        box.fill("zzzzqqnotadrug"); box.press("Enter"); wait_text(pg, "No results"); settle(pg)
-        check("Functional", "No-result state", pg.get_by_text("No results").first.is_visible())
-        shot(pg, "11_db_noresult")
-        xss = "<img src=x onerror=alert(1)><script>alert(2)</script>"
-        box.fill(xss); box.press("Enter"); wait_text(pg, "No results"); settle(pg)
-        check("Security", "XSS payload in search: no dialog, no injected element",
-              not dialogs and pg.locator("img[src='x']").count() == 0 and pg.locator("script", has_text="alert(2)").count() == 0, f"dialogs={dialogs}")
-        sqli = "'; DROP TABLE masterdata.drugs;--"
-        box.fill(sqli); box.press("Enter"); wait_text(pg, "No results"); settle(pg)
-        check("Security", "SQLi string handled as literal (no error shown)", "Search failed" not in pg.inner_text("body"))
-        box.fill("a"); box.press("Enter"); settle(pg)
-        check("Functional", "1-char query handled", "Search failed" not in pg.inner_text("body"))
+        if wait_text(pg, "not reachable", 5000):
+            log("SKIP database checks: the medicine database is not reachable from this machine")
+            check("UI/UX", "Database down: friendly message, no traceback", "Traceback" not in pg.inner_text("body"))
+            shot(pg, "09_db_unreachable")
+        else:
+            db_checks(pg, dialogs)
 
         # ---------------- Results empty in fresh session
         ctx2 = b.new_context(viewport={"width": 1440, "height": 900})

@@ -3,7 +3,7 @@
     "category": "Performance",
     "name": "Home loads (s)",
     "passed": true,
-    "detail": "2.1s"
+    "detail": "2.2s"
   },
   {
     "category": "UI/UX",
@@ -66,12 +66,6 @@
     "detail": ""
   },
   {
-    "category": "Functional",
-    "name": "Home search pill opens database results",
-    "passed": true,
-    "detail": ""
-  },
-  {
     "category": "Security",
     "name": "Rejects anim.gif (extension filter)",
     "passed": true,
@@ -105,7 +99,7 @@
     "category": "Functional",
     "name": "Valid label scanned, results page shown",
     "passed": true,
-    "detail": "16.4s"
+    "detail": "47.8s"
   },
   {
     "category": "Functional",
@@ -141,7 +135,7 @@
     "category": "Performance",
     "name": "Scan latency (s)",
     "passed": true,
-    "detail": "16.4s"
+    "detail": "47.8s"
   },
   {
     "category": "Functional",
@@ -157,9 +151,21 @@
   },
   {
     "category": "Functional",
+    "name": "Text-only label: no package name invented",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
     "name": "Rotated label recovered (auto-rotate)",
     "passed": true,
-    "detail": "38.1s"
+    "detail": "36.0s"
+  },
+  {
+    "category": "Functional",
+    "name": "Package photo: name recognised as Paramex, marked Unverified",
+    "passed": true,
+    "detail": "67.9s"
   },
   {
     "category": "Functional",
@@ -168,62 +174,8 @@
     "detail": ""
   },
   {
-    "category": "Functional",
-    "name": "Empty state shown",
-    "passed": true,
-    "detail": ""
-  },
-  {
-    "category": "Functional",
-    "name": "Search 'paracetamol' returns records",
-    "passed": true,
-    "detail": ""
-  },
-  {
-    "category": "Functional",
-    "name": "Record detail with Unverified label",
-    "passed": true,
-    "detail": ""
-  },
-  {
-    "category": "Functional",
-    "name": "No raw JSON artifacts in record text",
-    "passed": true,
-    "detail": ""
-  },
-  {
     "category": "UI/UX",
-    "name": "No heading anchor-link icons",
-    "passed": true,
-    "detail": ""
-  },
-  {
-    "category": "Functional",
-    "name": "Dosage labelled as quoted from source",
-    "passed": true,
-    "detail": ""
-  },
-  {
-    "category": "Functional",
-    "name": "No-result state",
-    "passed": true,
-    "detail": ""
-  },
-  {
-    "category": "Security",
-    "name": "XSS payload in search: no dialog, no injected element",
-    "passed": true,
-    "detail": "dialogs=[]"
-  },
-  {
-    "category": "Security",
-    "name": "SQLi string handled as literal (no error shown)",
-    "passed": true,
-    "detail": ""
-  },
-  {
-    "category": "Functional",
-    "name": "1-char query handled",
+    "name": "Database down: friendly message, no traceback",
     "passed": true,
     "detail": ""
   },
