@@ -1,0 +1,107 @@
+ingredient,class_label,expected_atc,atc_codes,result
+paracetamol,Pereda nyeri & penurun demam,M01 M02 N02,N02BE01,fits ATC group
+ibuprofen,Antiradang nonsteroid (OAINS),M01 M02 N02,C01EB16 G02CC01 M01AE01 M02AA13 R02AX02,fits ATC group
+diclofenac,Antiradang nonsteroid (OAINS),M01 M02 N02,D11AX18 M01AB05 M02AA15 S01BC03,fits ATC group
+piroxicam,Antiradang nonsteroid (OAINS),M01 M02 N02,M01AC01 M02AA07 S01BC06,fits ATC group
+acetylsalicylic acid,Pereda nyeri & antiradang (salisilat),B01AC M01 M02 N02 N02BA,A01AD05 B01AC06 N02BA01,fits ATC group
+propyphenazone,Pereda nyeri,M01 M02 N02,N02BB04,fits ATC group
+metamizole,Pereda nyeri & penurun demam (resep),M01 M02 N02,N02BB02,fits ATC group
+mefenamic acid,"Antiradang nonsteroid (OAINS, resep)",M01 M02 N02,M01AG01,fits ATC group
+meloxicam,"Antiradang nonsteroid (OAINS, resep)",M01 M02 N02,M01AC06,fits ATC group
+caffeine,Stimulan ringan,N06B,D11AX26 N06BC01,fits ATC group
+chlorphenamine,Antihistamin (antialergi),R06,R06AB04,fits ATC group
+dexchlorpheniramine,Antihistamin (antialergi),R06,R06AB02,fits ATC group
+diphenhydramine,Antihistamin (antialergi),R06,D04AA32 R06AA02,fits ATC group
+triprolidine,Antihistamin (antialergi),R06,R06AX07,fits ATC group
+promethazine,Antihistamin (antialergi),R06,D04AA10 R06AD02,fits ATC group
+dimenhydrinate,Antimabuk perjalanan,A04 R06,R06AA11,fits ATC group
+cetirizine,Antihistamin (antialergi),R06,R06AE07 S01GX12,fits ATC group
+loratadine,Antihistamin (antialergi),R06,R06AX13,fits ATC group
+fexofenadine,Antihistamin (antialergi),R06,R06AX26,fits ATC group
+pseudoephedrine,Dekongestan (pelega hidung),R01 R05,R01BA02,fits ATC group
+phenylephrine,Dekongestan (pelega hidung),R01 R05,C01CA06 C05AX06 R01AA04 R01AB01 R01BA03 S01FB01 S01GA05,fits ATC group
+phenylpropanolamine,Dekongestan (pelega hidung),R01 R05,R01BA01,fits ATC group
+oxymetazoline,Dekongestan semprot hidung,R01 R05,D11AX27 R01AA05 R01AB07 S01GA04,fits ATC group
+tetrahydrozoline,Tetes mata untuk mata merah,S01,,not checked (no ATC code)
+dextromethorphan,Pereda batuk kering (antitusif),R05,R05DA09,fits ATC group
+noscapine,Pereda batuk kering (antitusif),R05,R05DA07,fits ATC group
+guaifenesin,Pengencer dahak (ekspektoran),R05,R05CA03,fits ATC group
+ammonium chloride,Pengencer dahak (ekspektoran),R05,B05XA04 G04BA01,DOES NOT fit ATC group (review hint)
+sulfogaiacol,Pengencer dahak (ekspektoran),R05,,not checked (no ATC code)
+bromhexine,Pengencer dahak (mukolitik),R05,R05CB02,fits ATC group
+acetylcysteine,Pengencer dahak (mukolitik),R05,R05CB01 S01XA08 V03AB23,fits ATC group
+succus liquiritiae,Ekstrak akar manis (pelega batuk),R05,,not checked (no ATC code)
+sodium citrate,Garam sitrat,,B05CB02,not checked (class label not mapped)
+dequalinium chloride,Antiseptik mulut & tenggorokan,A01 D08 R02,,not checked (no ATC code)
+aluminium hydroxide,Antasida (obat maag),A02,A02AB01,fits ATC group
+magnesium hydroxide,Antasida (obat maag),A02,A02AA04 G04BX01,fits ATC group
+magnesium trisilicate,Antasida (obat maag),A02,,not checked (no ATC code)
+hydrotalcite,Antasida (obat maag),A02,A02AD04,fits ATC group
+calcium carbonate,Antasida / suplemen kalsium,A02 A12,A02AC01 A12AA04,fits ATC group
+simethicone,Antikembung,A03,,not checked (no ATC code)
+famotidine,Penurun produksi asam lambung,A02,A02BA03,fits ATC group
+omeprazole,Penghambat pompa asam (resep),A02,A02BC01,fits ATC group
+lansoprazole,Penghambat pompa asam (resep),A02,A02BC03,fits ATC group
+domperidone,Antimual (resep),A03F A04,A03FA03,fits ATC group
+ondansetron,Antimual (resep),A03F A04,A04AA01,fits ATC group
+attapulgite,Antidiare penyerap,A07,A07BC04,fits ATC group
+kaolin,Antidiare penyerap,A07,A07BC02,fits ATC group
+pectin,Antidiare penyerap,A07,A07BC01,fits ATC group
+loperamide,Antidiare,A07,A07DA03,fits ATC group
+bismuth subsalicylate,Antidiare & pelindung lambung,A07,,not checked (no ATC code)
+lactulose,Pencahar (pelunak feses),A06,A06AD11,fits ATC group
+macrogol,Pencahar osmotik,A06,A06AD15,fits ATC group
+sorbitol,Pencahar / pemanis,A06,A06AD18 A06AG07 B05CX02 V04CC01,fits ATC group
+bisacodyl,Pencahar perangsang,A06,A06AB02 A06AG02,fits ATC group
+docusate,Pelunak feses,A06,A06AA02,fits ATC group
+sodium lauryl sulfoacetate,Pencahar mikroenema,A06,,not checked (no ATC code)
+pancreatin,Enzim pencernaan,A09,,not checked (no ATC code)
+cyanocobalamin,Vitamin B12,A11 B03,B03BA01,fits ATC group
+pyridoxine,Vitamin B6,A11 B03,A11HA02,fits ATC group
+thiamine,Vitamin B1,A11 B03,A11DA01,fits ATC group
+riboflavin,Vitamin B2,A11 B03,A11HA04 S01XA26,fits ATC group
+nicotinamide,Vitamin B3,A11 B03,A11HA01,fits ATC group
+calcium pantothenate,Vitamin B5,A11 B03,A11HA31 D03AX04,fits ATC group
+folic acid,Asam folat (vitamin B9),A11 B03,B03BB01 V04CX02,fits ATC group
+ascorbic acid,Vitamin C,A11 B03,A11GA01 G01AD03 S01XA15,fits ATC group
+retinol,Vitamin A,A11 B03,A11CA01 D10AD02 R01AX02 S01XA02,fits ATC group
+cholecalciferol,Vitamin D3,A11 B03,A11CC05,fits ATC group
+tocopheryl,Vitamin E,A11 B03,,not checked (no ATC code)
+zinc sulfate,Mineral zinc,A12,A12CB01 B05XA18,fits ATC group
+ferrous fumarate,Zat besi,B03,B03AA02 B03AA07,fits ATC group
+ferric hydroxide polymaltose complex,Zat besi,B03,,not checked (no ATC code)
+sodium chloride,Larutan garam,,A12CA01 B05CB01 B05XA03,not checked (class label not mapped)
+potassium chloride,Garam kalium,A12 B05,A12BA01 B05XA01,fits ATC group
+dextrose,Gula (glukosa),B05 V06,B05CX01 V04CA02 V06DC01,fits ATC group
+ketoconazole,Antijamur,A01 D01 G01 J02,D01AC08 G01AF11 H02CA03 J02AB02,fits ATC group
+miconazole,Antijamur,A01 D01 G01 J02,A01AB09 A07AC01 D01AC02 G01AF04 J02AB01 S02AA13,fits ATC group
+clotrimazole,Antijamur,A01 D01 G01 J02,A01AB18 D01AC01 G01AF02,fits ATC group
+terbinafine,Antijamur,A01 D01 G01 J02,D01AE15 D01BA02,fits ATC group
+tioconazole,Antijamur,A01 D01 G01 J02,D01AC07 G01AF08,fits ATC group
+heparin,Gel antimemar,B01 C05,B01AB01 C05BA03 S01XA14,fits ATC group
+permethrin,Antiparasit kulit,P01 P03,P03AC04,fits ATC group
+povidone-iodine,Antiseptik,A01 D08 R02,D08AG02 D09AA09 D11AC06 G01AX11 R02AA15 S01AX18,fits ATC group
+phenol,Antiseptik,A01 D08 R02,C05BB05 D08AE03 N01BX03 R02AA19,fits ATC group
+zinc oxide,Pelindung kulit,D02,,not checked (no ATC code)
+salicylic acid,Pengelupas kulit (keratolitik),D01 D10 D11,D01AE12 S01BC08,fits ATC group
+witch hazel,Astringen herbal,C05 D,,not checked (no ATC code)
+hypromellose,Air mata buatan,S01,S01KA02,fits ATC group
+dextran,Air mata buatan,S01,B05AA05,DOES NOT fit ATC group (review hint)
+glycerol,Pelembap / pencahar,A06 D02,A06AG04 A06AX01,fits ATC group
+pyrantel,Obat cacing,P02,P02CC01,fits ATC group
+piperazine,Obat cacing,P02,P02CB01,fits ATC group
+amoxicillin,Antibiotik (resep),J01 P01,J01CA04,fits ATC group
+cefadroxil,Antibiotik (resep),J01 P01,J01DB05,fits ATC group
+cefixime,Antibiotik (resep),J01 P01,J01DD08,fits ATC group
+ciprofloxacin,Antibiotik (resep),J01 P01,J01MA02 S01AE03 S02AA15 S03AA07,fits ATC group
+azithromycin,Antibiotik (resep),J01 P01,J01FA10 S01AA26,fits ATC group
+metronidazole,Antibiotik/antiparasit (resep),J01 P01 P03,A01AB17 D06BX01 G01AF01 J01XD01 P01AB01,fits ATC group
+amlodipine,Obat darah tinggi (resep),C,C08CA01,fits ATC group
+captopril,Obat darah tinggi (resep),C,C09AA01,fits ATC group
+candesartan,Obat darah tinggi (resep),C,C09CA06,fits ATC group
+metformin,Obat diabetes (resep),A10,A10BA02,fits ATC group
+glimepiride,Obat diabetes (resep),A10,A10BB12,fits ATC group
+simvastatin,Obat kolesterol (resep),C10,C10AA01,fits ATC group
+allopurinol,Obat asam urat (resep),M04,M04AA01,fits ATC group
+dexamethasone,Kortikosteroid (resep),D07 H02 R01 S01,A01AC02 C05AA09 D07AB19 D07XB05 D10AA03 H02AB02 R01AD03 S01BA01 S01CB01 S02BA06 S03BA01,fits ATC group
+methylprednisolone,Kortikosteroid (resep),D07 H02 R01 S01,D07AA01 D10AA02 H02AB04,fits ATC group

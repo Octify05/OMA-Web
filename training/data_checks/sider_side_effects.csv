@@ -1,0 +1,200 @@
+ingredient,sider_drug,card_reaction,result
+paracetamol,acetaminophen,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (no keyword mapping)
+paracetamol,acetaminophen,Mual,found in SIDER
+ibuprofen,ibuprofen,Perut perih atau tidak nyaman,found in SIDER
+ibuprofen,ibuprofen,Mual,found in SIDER
+ibuprofen,ibuprofen,Pusing,found in SIDER
+diclofenac,diclofenac,Perut perih atau tidak nyaman,found in SIDER
+diclofenac,diclofenac,Mual,found in SIDER
+diclofenac,diclofenac,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",found in SIDER
+piroxicam,,Perut perih atau tidak nyaman,not checked (ingredient not in SIDER)
+piroxicam,,Mual,not checked (ingredient not in SIDER)
+piroxicam,,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",not checked (ingredient not in SIDER)
+acetylsalicylic acid,acetylsalicylic acid,Perut perih atau tidak nyaman,found in SIDER
+acetylsalicylic acid,acetylsalicylic acid,Mual,found in SIDER
+propyphenazone,,Mual,not checked (ingredient not in SIDER)
+propyphenazone,,Perut perih atau tidak nyaman,not checked (ingredient not in SIDER)
+metamizole,metamizole,Mual,found in SIDER
+metamizole,metamizole,Pusing,found in SIDER
+mefenamic acid,mefenamic acid,Perut perih atau tidak nyaman,found in SIDER
+mefenamic acid,mefenamic acid,Mual,found in SIDER
+mefenamic acid,mefenamic acid,Diare,found in SIDER
+meloxicam,meloxicam,Perut perih atau tidak nyaman,found in SIDER
+meloxicam,meloxicam,Mual,found in SIDER
+meloxicam,meloxicam,Pusing,found in SIDER
+caffeine,caffeine,Jantung berdebar,found in SIDER
+caffeine,caffeine,Sulit tidur,NOT in SIDER (review hint)
+caffeine,caffeine,Gelisah,found in SIDER
+caffeine,caffeine,Perut perih atau tidak nyaman,NOT in SIDER (review hint)
+chlorphenamine,chlorphenamine,Mengantuk,found in SIDER
+chlorphenamine,chlorphenamine,Mulut kering,found in SIDER
+chlorphenamine,chlorphenamine,Pusing,found in SIDER
+dexchlorpheniramine,,Mengantuk,not checked (ingredient not in SIDER)
+dexchlorpheniramine,,Mulut kering,not checked (ingredient not in SIDER)
+dexchlorpheniramine,,Pusing,not checked (ingredient not in SIDER)
+diphenhydramine,diphenhydramine,Mengantuk,found in SIDER
+diphenhydramine,diphenhydramine,Mulut kering,found in SIDER
+diphenhydramine,diphenhydramine,Pusing,found in SIDER
+triprolidine,,Mengantuk,not checked (ingredient not in SIDER)
+triprolidine,,Mulut kering,not checked (ingredient not in SIDER)
+promethazine,promethazine,Mengantuk,found in SIDER
+promethazine,promethazine,Mulut kering,found in SIDER
+promethazine,promethazine,Pusing,found in SIDER
+dimenhydrinate,dimenhydrinate,Mengantuk,found in SIDER
+dimenhydrinate,dimenhydrinate,Mulut kering,found in SIDER
+cetirizine,cetirizine,Mengantuk,found in SIDER
+cetirizine,cetirizine,Mulut kering,found in SIDER
+cetirizine,cetirizine,Sakit kepala,found in SIDER
+loratadine,loratadine,Sakit kepala,found in SIDER
+loratadine,loratadine,Mulut kering,found in SIDER
+fexofenadine,fexofenadine,Sakit kepala,found in SIDER
+pseudoephedrine,pseudoephedrine,Jantung berdebar,found in SIDER
+pseudoephedrine,pseudoephedrine,Sulit tidur,found in SIDER
+pseudoephedrine,pseudoephedrine,Gelisah,found in SIDER
+phenylephrine,phenylephrine,Gelisah,found in SIDER
+phenylephrine,phenylephrine,Sakit kepala,found in SIDER
+phenylephrine,phenylephrine,Jantung berdebar,found in SIDER
+phenylpropanolamine,phenylpropanolamine,Jantung berdebar,found in SIDER
+phenylpropanolamine,phenylpropanolamine,Sulit tidur,found in SIDER
+phenylpropanolamine,phenylpropanolamine,Gelisah,found in SIDER
+oxymetazoline,,Hidung terasa kering atau perih,not checked (ingredient not in SIDER)
+tetrahydrozoline,,Mata terasa perih sesaat setelah ditetes,not checked (ingredient not in SIDER)
+dextromethorphan,dextromethorphan,Pusing,found in SIDER
+dextromethorphan,dextromethorphan,Mengantuk,found in SIDER
+dextromethorphan,dextromethorphan,Mual,found in SIDER
+noscapine,,Mengantuk,not checked (ingredient not in SIDER)
+noscapine,,Mual,not checked (ingredient not in SIDER)
+guaifenesin,guaifenesin,Mual,found in SIDER
+guaifenesin,guaifenesin,Perut perih atau tidak nyaman,NOT in SIDER (review hint)
+guaifenesin,guaifenesin,Pusing,found in SIDER
+ammonium chloride,,Mual,not checked (ingredient not in SIDER)
+ammonium chloride,,Perut perih atau tidak nyaman,not checked (ingredient not in SIDER)
+sulfogaiacol,,Mual,not checked (ingredient not in SIDER)
+bromhexine,bromhexine,Mual,found in SIDER
+bromhexine,bromhexine,Perut perih atau tidak nyaman,found in SIDER
+acetylcysteine,acetylcysteine,Mual,found in SIDER
+acetylcysteine,acetylcysteine,Muntah,found in SIDER
+acetylcysteine,acetylcysteine,Perut perih atau tidak nyaman,found in SIDER
+succus liquiritiae,,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (ingredient not in SIDER)
+sodium citrate,,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (ingredient not in SIDER)
+dequalinium chloride,,Lidah atau mulut terasa iritasi,not checked (ingredient not in SIDER)
+aluminium hydroxide,aluminum hydroxide,Sembelit,NOT in SIDER (review hint)
+magnesium hydroxide,,Diare,not checked (ingredient not in SIDER)
+magnesium trisilicate,,Diare,not checked (ingredient not in SIDER)
+hydrotalcite,,Diare,not checked (ingredient not in SIDER)
+calcium carbonate,,Sembelit,not checked (ingredient not in SIDER)
+calcium carbonate,,Kembung atau banyak gas,not checked (ingredient not in SIDER)
+simethicone,,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (ingredient not in SIDER)
+famotidine,famotidine,Sakit kepala,found in SIDER
+famotidine,famotidine,Pusing,found in SIDER
+famotidine,famotidine,Sembelit,found in SIDER
+omeprazole,omeprazole,Sakit kepala,found in SIDER
+omeprazole,omeprazole,Diare,found in SIDER
+omeprazole,omeprazole,Kembung atau banyak gas,found in SIDER
+lansoprazole,lansoprazole,Sakit kepala,found in SIDER
+lansoprazole,lansoprazole,Diare,found in SIDER
+domperidone,domperidone,Mulut kering,found in SIDER
+domperidone,domperidone,Sakit kepala,found in SIDER
+ondansetron,ondansetron,Sakit kepala,found in SIDER
+ondansetron,ondansetron,Sembelit,found in SIDER
+attapulgite,,Sembelit,not checked (ingredient not in SIDER)
+kaolin,,Sembelit,not checked (ingredient not in SIDER)
+pectin,,Sembelit,not checked (ingredient not in SIDER)
+loperamide,loperamide,Sembelit,found in SIDER
+loperamide,loperamide,Kembung atau banyak gas,found in SIDER
+loperamide,loperamide,Pusing,found in SIDER
+bismuth subsalicylate,bismuth subsalicylate,Lidah atau feses berwarna hitam (tidak berbahaya),NOT in SIDER (review hint)
+bismuth subsalicylate,bismuth subsalicylate,Sembelit,found in SIDER
+lactulose,lactulose,Kembung atau banyak gas,found in SIDER
+lactulose,lactulose,Kram perut,NOT in SIDER (review hint)
+lactulose,lactulose,Diare,found in SIDER
+macrogol,,Kembung atau banyak gas,not checked (ingredient not in SIDER)
+macrogol,,Diare,not checked (ingredient not in SIDER)
+sorbitol,,Kembung atau banyak gas,not checked (ingredient not in SIDER)
+sorbitol,,Diare,not checked (ingredient not in SIDER)
+bisacodyl,bisacodyl,Kram perut,found in SIDER
+bisacodyl,bisacodyl,Diare,found in SIDER
+docusate,,Kram perut ringan,not checked (ingredient not in SIDER)
+sodium lauryl sulfoacetate,,Rasa tidak nyaman di anus,not checked (ingredient not in SIDER)
+pancreatin,,Mual,not checked (ingredient not in SIDER)
+pancreatin,,Diare,not checked (ingredient not in SIDER)
+cyanocobalamin,,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (ingredient not in SIDER)
+pyridoxine,pyridoxine,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (no keyword mapping)
+thiamine,thiamine,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (no keyword mapping)
+riboflavin,,Urine berwarna kuning terang (tidak berbahaya),not checked (ingredient not in SIDER)
+nicotinamide,,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (ingredient not in SIDER)
+calcium pantothenate,,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (ingredient not in SIDER)
+folic acid,folic acid,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (no keyword mapping)
+ascorbic acid,,Perut perih atau tidak nyaman,not checked (ingredient not in SIDER)
+retinol,vitamin a,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (no keyword mapping)
+cholecalciferol,,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (ingredient not in SIDER)
+tocopheryl,,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (ingredient not in SIDER)
+zinc sulfate,,Mual,not checked (ingredient not in SIDER)
+zinc sulfate,,Muntah,not checked (ingredient not in SIDER)
+ferrous fumarate,,Feses berwarna hitam (normal),not checked (ingredient not in SIDER)
+ferrous fumarate,,Sembelit,not checked (ingredient not in SIDER)
+ferrous fumarate,,Mual,not checked (ingredient not in SIDER)
+ferric hydroxide polymaltose complex,,Feses berwarna hitam (normal),not checked (ingredient not in SIDER)
+ferric hydroxide polymaltose complex,,Sembelit,not checked (ingredient not in SIDER)
+sodium chloride,,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (ingredient not in SIDER)
+potassium chloride,potassium chloride,Mual,found in SIDER
+potassium chloride,potassium chloride,Perut perih atau tidak nyaman,found in SIDER
+dextrose,,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (ingredient not in SIDER)
+ketoconazole,ketoconazole,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",found in SIDER
+miconazole,miconazole,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",found in SIDER
+clotrimazole,clotrimazole,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",found in SIDER
+terbinafine,terbinafine,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",found in SIDER
+tioconazole,,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",not checked (ingredient not in SIDER)
+heparin,,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",not checked (ingredient not in SIDER)
+permethrin,permethrin,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",found in SIDER
+povidone-iodine,,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",not checked (ingredient not in SIDER)
+phenol,,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",not checked (ingredient not in SIDER)
+zinc oxide,,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (ingredient not in SIDER)
+salicylic acid,salicylic acid,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",found in SIDER
+salicylic acid,salicylic acid,Kulit kering atau mengelupas,found in SIDER
+witch hazel,,"Rasa panas, gatal, atau kemerahan di tempat yang dioles",not checked (ingredient not in SIDER)
+hypromellose,,Pandangan sedikit kabur sesaat setelah ditetes,not checked (ingredient not in SIDER)
+dextran,,Pandangan sedikit kabur sesaat setelah ditetes,not checked (ingredient not in SIDER)
+glycerol,glycerol,Jarang menimbulkan keluhan bila dipakai sesuai aturan,not checked (no keyword mapping)
+pyrantel,,Mual,not checked (ingredient not in SIDER)
+pyrantel,,Perut perih atau tidak nyaman,not checked (ingredient not in SIDER)
+pyrantel,,Pusing,not checked (ingredient not in SIDER)
+piperazine,,Mual,not checked (ingredient not in SIDER)
+piperazine,,Pusing,not checked (ingredient not in SIDER)
+amoxicillin,amoxicillin,Diare,found in SIDER
+amoxicillin,amoxicillin,Mual,found in SIDER
+amoxicillin,amoxicillin,Ruam ringan,found in SIDER
+cefadroxil,cefadroxil,Diare,found in SIDER
+cefadroxil,cefadroxil,Mual,found in SIDER
+cefixime,cefixime,Diare,found in SIDER
+cefixime,cefixime,Mual,found in SIDER
+cefixime,cefixime,Perut perih atau tidak nyaman,found in SIDER
+ciprofloxacin,ciprofloxacin,Mual,found in SIDER
+ciprofloxacin,ciprofloxacin,Diare,found in SIDER
+ciprofloxacin,ciprofloxacin,Pusing,found in SIDER
+azithromycin,azithromycin,Diare,found in SIDER
+azithromycin,azithromycin,Mual,found in SIDER
+azithromycin,azithromycin,Perut perih atau tidak nyaman,found in SIDER
+metronidazole,metronidazole,Mual,found in SIDER
+metronidazole,metronidazole,Rasa logam di mulut,found in SIDER
+metronidazole,metronidazole,Sakit kepala,found in SIDER
+amlodipine,amlodipine,Bengkak di pergelangan kaki,found in SIDER
+amlodipine,amlodipine,Sakit kepala,found in SIDER
+amlodipine,amlodipine,Wajah terasa panas/memerah,found in SIDER
+captopril,captopril,Batuk kering,found in SIDER
+captopril,captopril,Pusing,found in SIDER
+candesartan,candesartan,Pusing,found in SIDER
+metformin,metformin,Mual,found in SIDER
+metformin,metformin,Diare,found in SIDER
+metformin,metformin,Rasa logam di mulut,found in SIDER
+glimepiride,glimepiride,"Gula darah terlalu rendah: gemetar, keringat dingin, lapar",found in SIDER
+simvastatin,simvastatin,Nyeri otot ringan,found in SIDER
+simvastatin,simvastatin,Sakit kepala,found in SIDER
+allopurinol,allopurinol,Mual,found in SIDER
+allopurinol,allopurinol,Ruam ringan,found in SIDER
+dexamethasone,dexamethasone,Nafsu makan naik,found in SIDER
+dexamethasone,dexamethasone,Sulit tidur,found in SIDER
+dexamethasone,dexamethasone,Perut perih atau tidak nyaman,found in SIDER
+methylprednisolone,methylprednisolone,Nafsu makan naik,found in SIDER
+methylprednisolone,methylprednisolone,Sulit tidur,found in SIDER
+methylprednisolone,methylprednisolone,Perut perih atau tidak nyaman,found in SIDER
