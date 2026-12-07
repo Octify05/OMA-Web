@@ -59,19 +59,20 @@ Open `.env` and set what you need. **Never commit `.env`** (it is git-ignored).
 
 | Variable | Needed for | Notes |
 |---|---|---|
-| `OMA_SOURCE_DATABASE_URL` | Medicine Database page and name matching | Read-only PostgreSQL URL, e.g. `postgresql+psycopg://user:password@host:5432/dbname`. Alternatively set the Laravel-style `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. |
+| `OMA_SOURCE_DATABASE_URL` | Legacy only | The old PostgreSQL corpus. The app no longer reads it (see "Medicine data" below); kept for the audit tooling and its tests. |
 | `OMA_MAX_UPLOAD_MB` | Scan page | Default 8 |
 | `OMA_SQLITE_PATH` | Local app database | Default `data/processed/oma.sqlite` |
 | `OMA_LLM_*` | Nothing yet | Reserved for future explanations. Leave empty. |
 
-**No database access?** The app still runs. Scanning works, and the Medicine Database page shows a
-"not reachable" message instead of results. The drug database is private, so you need to be given access to it.
+**Medicine data.** The app reads the OMA-datasets package locally. Put `oma_master.sqlite.zip` in `data/oma/`
+(it is unzipped there on first use; both files are git-ignored, about 10 MB zipped / 57 MB unzipped). Without it the app
+still runs: scanning works, and the Medicine Database page shows its "not reachable" message.
 
 ### 6. Check the installation (optional but recommended)
 ```
 python -m pytest -q
 ```
-All tests should pass (66 at the time of writing). The real-model accuracy test is skipped unless the dataset copy
+All tests should pass (87 at the time of writing). Tests that need the medicine data skip when `data/oma/` is empty. The real-model accuracy test is skipped unless the dataset copy
 from step "Train the package detector" exists.
 
 ### 7. Run the app
@@ -99,7 +100,7 @@ Open **http://localhost:8501**. To use another port: `streamlit run app/main.py 
 | `ModuleNotFoundError` | The virtual environment is not active, or `pip install -r requirements.txt` did not finish. |
 | Scan fails with "Something went wrong" | Check the terminal running Streamlit: the real error is logged there. The most common cause is low memory or low disk space (the OCR model needs about 2 GB RAM). Close other apps and retry. |
 | Page shows no styling and a plain sidebar | Do not create a folder named `pages/` next to `app/main.py`. Streamlit would auto-run it as legacy pages and bypass the app shell. The views live in `app/views/`. |
-| "The medicine database is not reachable" | `.env` has no valid `OMA_SOURCE_DATABASE_URL` / `DB_*` values, or the database is offline. |
+| "The medicine database is not reachable" | `data/oma/oma_master.sqlite.zip` is missing, or it could not be unzipped (check free disk space). The Streamlit terminal logs the reason. |
 | EasyOCR download hangs or fails | Check your internet connection and rerun. Models are cached in `~/.EasyOCR/model`. |
 | `UnicodeEncodeError` in a Windows console | Set `PYTHONIOENCODING=utf-8` before running scripts. |
 
@@ -159,6 +160,18 @@ the app's 50% threshold: 34 named correctly, 3 not recognised, 0 given a wrong n
 Licence note: Ultralytics is AGPL-3.0. Offering the app to others over a network may require publishing its source
 under AGPL or buying an Ultralytics licence. The dataset is CC BY 4.0 and must be credited (done on the About page).
 
+## Medicine data layer
+`services/medicine_data.py` reads `data/oma/oma_master.sqlite` read-only, keyed by the BPOM registration number (NIE,
+uppercase, letters and digits only). It fills what the existing screens already show:
+- **Database page:** search by product name or registered composition; a record's sections come from
+  `Explainer.explain(nie)` (`services/oma_kb/`), its Interactions section from DDInter via the ingredient crosswalk plus
+  `combination_rules()`. The Dosage section is always empty: OMA returns no doses.
+- **Scan → Possible matches:** the NIE read from the label (exact), then the detector class's candidate NIEs
+  (`data/vision_yolo_class_to_bpom_nie.csv`, a hint only), then exact product names. Nothing is picked automatically.
+- `check_rephrase()` / `safe_rephrase()` implement the post-checks of `services/oma_kb/prompt_penjelasan_ai.md` with the
+  `to_text(card)` fallback. They are not connected to any LLM.
+Credits and licences: [CREDITS.md](CREDITS.md).
+
 ## Phase 1: audit your data (read-only)
 Put source files in `data/raw/` (never modified), then:
 ```
@@ -174,7 +187,10 @@ This writes `data/processed/AUDIT.md`. Use it to define the column mapping for
 - Active ingredients are read only from composition lines that show evidence of being one (a USP/BP mark, a salt name such as "maleate", or a cue such as "contains" / "mengandung"). Other layouts give no ingredient.
 - Small photos are enlarged for OCR. This makes scans slower: about 15-70 s on this low-memory test machine, and up to 2 minutes for the first scan after a server start.
 - BPOM numbers are read from labels but never verified (no verified dataset or official source yet; shown as "Pending").
-- The reference database is third-party, mostly US-oriented drug monographs. It is unverified and not an official Indonesian source.
+- The reference data is a third-party copy of the BPOM register (snapshot 2026-09-07), not a live official source. Check each NIE at cekbpom.pom.go.id.
+- Plain-language explanations are drafts awaiting pharmacist review; 85% of OTC products have a complete card, only 23% of prescription (obat keras) products.
+- DDInter misses whole drug classes (many CNS and cardiovascular pairs). An empty interaction list means "no data", never "safe".
+- DDInter and SIDER are CC BY-NC-SA 4.0 (non-commercial) and need visible in-app attribution before any public release. See [CREDITS.md](CREDITS.md).
 - No AI explanations, text-to-speech or RAG yet.
 - OCR accuracy on real packaging photos is unmeasured (QA used synthetic labels). Glare, curved foil and small print will be harder.
 - The interface is English, while some backend messages (expiry status, OCR warnings) are Indonesian.
