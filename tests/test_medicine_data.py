@@ -10,7 +10,8 @@ from services import detection_service as ds
 from services import medicine_data as md
 from services.detection_service import Detection
 from services.label_parser import parse_label_text
-from services.medicine_data import VISIBLE_PAIRS, InteractionResult, interactions_text, normalize_nie
+from services.medicine_data import (VISIBLE_PAIRS, InteractionResult, interactions_text, normalize_nie,
+                                    source_line)
 
 PROCOLD = "DTL1111641504A1"     # PROCOLD FLU & BATUK
 VICKS_44 = "DTL0304518837A1"    # Doxylamine has no plain-language explanation yet
@@ -112,9 +113,23 @@ def test_record_maps_onto_existing_sections_and_keeps_status_as_data(data):
                 "before_taking", "dosage", "side_effects", "interactions"):
         assert key in rec
     assert rec["id"] == PROCOLD and "PARACETAMOL" in rec["generic_name"] and rec["url"] == ""
-    assert "snapshot" in rec["before_taking"] and "7 Sep 2026" in rec["before_taking"]
+    assert "snapshot" in rec["before_taking"] and "2026-09-07" in rec["before_taking"]
     assert rec["izin_berlaku"] is True and rec["masa_berlaku"] == "2031-02-23" and rec["snapshot_date"] == "2026-09-07"
-    assert "DDInter" in rec["source"] and "snapshot" in rec["source"]
+    assert "DDInter" in rec["source"] and "snapshot dated 2026-09-07" in rec["source"]
+
+
+def test_snapshot_date_comes_from_the_data(data):
+    src = data.db.execute("SELECT DISTINCT source FROM id_bpom_obat_terdaftar").fetchall()
+    assert len(src) == 1 and "snapshot 2026-09-07" in src[0][0]
+    assert data.snapshot_date() == "2026-09-07"
+    assert source_line(None).startswith("BPOM register snapshot (date unknown)")
+
+
+def test_search_rows_carry_nie_and_manufacturer(data):
+    hits = drug_search.search_drugs(data, "paracetamol")
+    assert all(h.nie == h.id and h.maker for h in hits[:5])
+    assert len({(h.name, h.generic_name, h.drug_class) for h in hits[:5]}) < 5  # rows that only NIE/maker tell apart
+    assert len({(h.nie, h.maker) for h in hits[:5]}) == 5
 
 
 def test_records_never_contain_doses(data):

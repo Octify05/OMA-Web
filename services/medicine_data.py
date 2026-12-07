@@ -31,10 +31,16 @@ DB_NAME = "oma_master.sqlite"
 ZIP_NAME = "oma_master.sqlite.zip"
 YOLO_MAP = ROOT / "data" / "vision_yolo_class_to_bpom_nie.csv"
 PROMPT_PATH = Path(__file__).resolve().parent / "oma_kb" / "prompt_penjelasan_ai.md"
-SNAPSHOT_DATE = "2026-09-07"
-SNAPSHOT_LABEL = "7 Sep 2026"
-SOURCE = (f"BPOM register snapshot {SNAPSHOT_LABEL} (third-party copy; check cekbpom.pom.go.id) · "
-          "explanations: OMA draft, pending pharmacist review · interactions: DDInter 2.0 (CC BY-NC-SA 4.0)")
+_SNAPSHOT_RE = re.compile(r"snapshot (\d{4}-\d{2}-\d{2})")  # read from the register's own `source` column
+
+
+def source_line(snapshot_date: str | None) -> str:
+    """The record's Source line, with the snapshot date taken from the data."""
+    snap = f"BPOM register snapshot dated {snapshot_date}" if snapshot_date else "BPOM register snapshot (date unknown)"
+    return (f"{snap} (third-party copy; check cekbpom.pom.go.id) · "
+            "explanations: OMA draft, pending pharmacist review · interactions: DDInter 2.0 (CC BY-NC-SA 4.0)")
+
+
 DDI_SOURCE = "DDInter 2.0, CC BY-NC-SA 4.0"
 VISIBLE_PAIRS = 15  # interaction partners listed in the record text; the full list stays in interaction_data
 
@@ -78,6 +84,7 @@ class ProductSummary:
     composition: str   # "PARACETAMOL, CAFFEINE" as registered; '' when BPOM lists none
     golongan: str      # Obat bebas / Obat bebas terbatas / Obat keras / ...
     status_izin: str   # Berlaku / Kedaluwarsa (as of the snapshot)
+    pendaftar: str = ""  # registrant / manufacturer as registered
 
 
 @dataclass
@@ -98,7 +105,8 @@ class InteractionResult:
 
 def _summary(r) -> ProductSummary:
     comp = ", ".join(p.strip() for p in (r["komposisi"] or "").split("|") if p.strip())
-    return ProductSummary(r["nie"], r["nama_produk"] or "", comp, r["golongan"] or "", r["status_izin"] or "")
+    return ProductSummary(r["nie"], r["nama_produk"] or "", comp, r["golongan"] or "", r["status_izin"] or "",
+                          (r["pendaftar"] or "").strip())
 
 
 def _like_escape(q: str) -> str:
@@ -119,6 +127,7 @@ class MedicineData:
         self._explainer.db = conn
         self._lock = threading.Lock()
         self._yolo: dict[str, list[str]] | None = None
+        self._snapshot: str | None = None
 
     @classmethod
     def open_default(cls) -> "MedicineData":
@@ -127,6 +136,18 @@ class MedicineData:
     def _q(self, sql: str, params: tuple = ()) -> list[sqlite3.Row]:
         with self._lock:
             return self.db.execute(sql, params).fetchall()
+
+    def snapshot_date(self) -> str | None:
+        """Snapshot date (YYYY-MM-DD) stated in the register's source column; the oldest if several; None if absent."""
+        if self._snapshot is None:
+            rows = self._q("SELECT DISTINCT source FROM id_bpom_obat_terdaftar")
+            dates = sorted(m.group(1) for r in rows if (m := _SNAPSHOT_RE.search(r[0] or "")))
+            self._snapshot = dates[0] if dates else ""
+        return self._snapshot or None
+
+    @property
+    def source(self) -> str:
+        return source_line(self.snapshot_date())
 
     # ---- products
     def count(self) -> int:
@@ -233,7 +254,9 @@ class MedicineData:
             return None
         p = self.product(card["nie"])
         inter = self.interactions(card["nie"])
-        status = (f"Status BPOM menurut snapshot data {SNAPSHOT_LABEL} (bukan data langsung): {card['status_bpom']}")
+        snap = self.snapshot_date()
+        status = (f"Status BPOM menurut snapshot data {snap or '(tanggal tidak diketahui)'} (bukan data langsung): "
+                  f"{card['status_bpom']}")
         uses = ([card["ringkasan"], ""] if card.get("ringkasan") else [])
         uses += [f"- {i['bahan']} ({i['golongan_bahan']}): {i['untuk_apa']} {i['cara_kerja']}" for i in card["isi"]]
         uses += [f"- {k['bahan']}: " + (k["kelompok"] + ". " if k.get("kelompok") else "")
@@ -249,7 +272,7 @@ class MedicineData:
         return {
             # keys the page reads
             "id": card["nie"], "name": card["nama"], "generic_name": p.composition if p else "",
-            "drug_class": card.get("golongan") or "", "source": SOURCE, "url": "",
+            "drug_class": card.get("golongan") or "", "source": self.source, "url": "",
             "uses": "\n".join(uses).strip(),
             "warnings": "\n".join(warnings).strip(),
             "before_taking": "\n".join(before).strip(),
@@ -259,7 +282,7 @@ class MedicineData:
             # data with no UI field yet (kept for the report / later use)
             "nie": card["nie"], "status_izin": "Berlaku" if card["izin_berlaku"] else "Kedaluwarsa",
             "izin_berlaku": card["izin_berlaku"], "masa_berlaku": self._masa_berlaku(card["nie"]),
-            "snapshot_date": SNAPSHOT_DATE, "bentuk": card.get("bentuk"), "kemasan": card.get("kemasan"),
+            "snapshot_date": snap, "bentuk": card.get("bentuk"), "kemasan": card.get("kemasan"),
             "pendaftar": card.get("pendaftar"), "warna_golongan": card.get("warna_golongan"),
             "lengkap": card.get("lengkap"), "catatan": card.get("catatan"), "card": card,
             "interaction_data": inter,

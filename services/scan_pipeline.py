@@ -89,9 +89,9 @@ def _bpom_candidates(data: MedicineData, rep: ScanReport, tokens: list[str]) -> 
     if nie:
         p = data.product(nie)
         if p:
-            found.append(drug_search.from_product(p))
+            found.append(drug_search.from_product(p, data.source))
     if rep.detections:
-        found += [drug_search.from_product(p) for p in data.yolo_candidates(rep.detections[0].label)]
+        found += [drug_search.from_product(p, data.source) for p in data.yolo_candidates(rep.detections[0].label)]
     found += drug_search.find_exact_names(data, tokens)
     seen: set[str] = set()
     unique = [c for c in found if not (c.id in seen or seen.add(c.id))]

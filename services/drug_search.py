@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from sqlalchemy import bindparam, create_engine, text
 from sqlalchemy.engine import Engine
 
-from services.medicine_data import MedicineData, ProductSummary, SOURCE
+from services.medicine_data import MedicineData, ProductSummary
 
 TABLE = "masterdata.drugs"
 SECTIONS = ("uses", "warnings", "before_taking", "dosage", "side_effects", "interactions")
@@ -29,6 +29,8 @@ class DrugSummary:
     drug_class: str
     source: str
     url: str
+    nie: str = ""    # BPOM registration number (MedicineData only)
+    maker: str = ""  # registrant / manufacturer (MedicineData only)
 
 
 def make_readonly_engine(url: str) -> Engine:
@@ -53,9 +55,10 @@ def _row(r) -> DrugSummary:
     return DrugSummary(*(("" if v is None else str(v)) for v in r))
 
 
-def from_product(p: ProductSummary) -> DrugSummary:
+def from_product(p: ProductSummary, source: str = "") -> DrugSummary:
     """BPOM product -> the summary the UI renders: id = NIE, generic name = registered composition, class = golongan."""
-    return DrugSummary(id=p.nie, name=p.name, generic_name=p.composition, drug_class=p.golongan, source=SOURCE, url="")
+    return DrugSummary(id=p.nie, name=p.name, generic_name=p.composition, drug_class=p.golongan, source=source,
+                       url="", nie=p.nie, maker=p.pendaftar)
 
 
 def search_drugs(engine: Engine, query: str, limit: int = 25) -> list[DrugSummary]:
@@ -64,7 +67,7 @@ def search_drugs(engine: Engine, query: str, limit: int = 25) -> list[DrugSummar
     if len(q) < 2:
         return []
     if isinstance(engine, MedicineData):
-        return [from_product(p) for p in engine.search(q, limit)]
+        return [from_product(p, engine.source) for p in engine.search(q, limit)]
     sql = text(
         f"select {_SUMMARY_COLS} from {TABLE} "
         "where coalesce(is_deleted, false) = false and name is not null and trim(name) <> '' "
@@ -91,7 +94,7 @@ def get_drug(engine: Engine, drug_id: str) -> dict | None:
 def find_exact_names(engine: Engine, tokens: list[str], per_token: int = 3) -> list[DrugSummary]:
     """Corpus records whose name equals (case-insensitive) one of the OCR tokens. Candidates only."""
     if isinstance(engine, MedicineData):
-        return [from_product(p) for p in engine.by_exact_names(tokens, per_token)]
+        return [from_product(p, engine.source) for p in engine.by_exact_names(tokens, per_token)]
     toks = sorted({t.lower() for t in tokens if 3 <= len(t) <= 40})[:40]
     if not toks:
         return []
