@@ -1,0 +1,26 @@
+{
+  "bpom_rows_raw": 23458,
+  "bpom_unique_nie": 14869,
+  "bpom_berlaku": 12663,
+  "bpom_by_golongan": {
+    "Obat keras": 12322,
+    "Obat bebas terbatas": 1481,
+    "Obat bebas": 824,
+    "Psikotropika": 154,
+    "Narkotika": 50,
+    "EUA": 38
+  },
+  "bpom_no_komposisi": 2006,
+  "ingredient_rows": 17446,
+  "ingredient_rx_mapped_pct": 89.5,
+  "ingredient_atc_mapped_pct": 86.6,
+  "ingredient_ddinter_mapped_pct": 72.2,
+  "distinct_ingredients": 1405,
+  "ddi_unique_pairs": 160235,
+  "ddi_by_level": {
+    "Moderate": 96675,
+    "Unknown": 29813,
+    "Major": 26914,
+    "Minor": 6833
+  }
+}

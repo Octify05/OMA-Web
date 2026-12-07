@@ -17,3 +17,6 @@ data/processed/*
 data/oma/*.zip
 data/oma/*.sqlite
 data/oma/*.jsonl
+data/oma/*.csv
+data/oma/official/
+data/oma/rebuilt/
