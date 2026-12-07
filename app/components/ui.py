@@ -58,6 +58,14 @@ def field_row(label: str, value: str, status: str, note: str = "") -> str:
             f'<div class="field-value">{shown}</div>{extra}</div><div>{pill(status)}</div></div>')
 
 
+def record_meta(r) -> str:
+    """Escaped secondary text of a reference-record row: composition · class · NIE · manufacturer."""
+    parts = [r.generic_name or "generic name not listed", r.drug_class or "class not listed"]
+    parts += [f"NIE {r.nie}"] if r.nie else []
+    parts += [r.maker] if r.maker else []
+    return " &middot; ".join(esc(p) for p in parts)
+
+
 def notice(text: str, info: bool = False) -> None:
     html(f'<div class="notice{" info" if info else ""}">{esc(text)}</div>')
 

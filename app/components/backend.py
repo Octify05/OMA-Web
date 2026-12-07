@@ -37,6 +37,22 @@ def corpus_size() -> int | None:
         return None
 
 
+@st.cache_data(ttl=600, show_spinner=False)
+def snapshot_date() -> str | None:
+    """BPOM register snapshot date (YYYY-MM-DD) from the data itself, or None if unavailable."""
+    eng = source_engine()
+    try:
+        return eng.snapshot_date() if eng is not None else None
+    except Exception:
+        return None
+
+
+def snapshot_dated() -> str:
+    """'dated 2026-09-07' for copy, taken from the data; 'of unknown date' when the data is unavailable."""
+    d = snapshot_date()
+    return f"dated {d}" if d else "of unknown date"
+
+
 @st.cache_resource(show_spinner=False)
 def warm_ocr() -> bool:
     """Load the EasyOCR reader once per server process (first load is slow)."""

@@ -1,6 +1,7 @@
 import streamlit as st
 
 from app.components import backend, ui
+from services.text_safety import esc
 
 # ---------------- hero (sky) ----------------
 ui.html('<div class="oma-hero-wrap">'
@@ -40,7 +41,7 @@ a, b, c = st.columns(3, gap="medium")
 with a:
     ui.html(f'<div class="g-card strong"><div class="oma-eyebrow">Reference records</div>'
             f'<div class="g-big">{f"{n:,}" if n else "&mdash;"}</div>'
-            f'<p>{"Drug monographs searchable in the Medicine Database." if n else "Medicine database is not reachable right now."}</p></div>')
+            f'<p>{f"BPOM register products (snapshot {esc(backend.snapshot_dated())}, third-party copy) searchable in the Medicine Database." if n else "Medicine database is not reachable right now."}</p></div>')
 with b:
     ui.html(ui.card("Honest by design", "Label text read by OCR is a candidate, never a confirmed fact. "
                     "Unverified stays unverified.", "✓"))
@@ -57,8 +58,8 @@ with f2:
     ui.html(ui.card("Checks expiry", "Turns a printed date into a clear status. An unreadable date is shown as unknown, "
                     "never as valid.", "◷"))
 with f3:
-    ui.html(ui.card("Searches reference data", "Look up a medicine by name or generic name in a large drug monograph "
-                    "collection.", "⌕"))
+    ui.html(ui.card("Searches reference data", "Look up a medicine by name or generic name in a third-party copy of a "
+                    f"BPOM register snapshot {backend.snapshot_dated()}.", "⌕"))
 
 ui.html('<h2 class="oma-h2">How OMA works</h2>')
 s = st.columns(4, gap="medium")
@@ -74,8 +75,8 @@ ui.html('<h2 class="oma-h2">Information transparency</h2>')
 t1, t2 = st.columns(2, gap="medium")
 with t1:
     ui.html(ui.card("Where the reference data comes from",
-                    "The medicine database is a collection of third-party, mostly US-oriented drug monographs. "
-                    "It is not an official Indonesian source and is shown as unverified.", "i"))
+                    "The medicine database is a third-party copy of a BPOM product register snapshot "
+                    f"{backend.snapshot_dated()}. It may be out of date and is shown as unverified.", "i"))
 with t2:
     ui.html(ui.card("What OMA cannot do",
                     "It does not diagnose, recommend doses for you, or confirm that a product is genuine. "

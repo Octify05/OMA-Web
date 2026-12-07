@@ -1,6 +1,6 @@
 import streamlit as st
 
-from app.components import ui
+from app.components import backend, ui
 from services.expiry_service import ExpiryStatus
 from services.text_safety import esc
 
@@ -85,21 +85,24 @@ with right:
 
 ui.html('<h2 class="oma-h2">Possible matches in the reference database</h2>')
 if rep.candidates:
-    ui.notice("A name on the package matches the name of these reference records. This is only a text match and "
-              "does not confirm what the product is. The records are unverified third-party content.", info=True)
+    ui.notice("These records match the registration number, the recognised package or a name read from the label. "
+              "This does not confirm what the product is. The records come from a third-party copy of a BPOM register "
+              f"snapshot {backend.snapshot_dated()} and are unverified.", info=True)
     st.write("")
     for c in rep.candidates:
         a, b = st.columns([4, 1])
         with a:
             ui.html(f'<div class="g-card"><h4>{esc(c.name)} {ui.pill("review")}</h4>'
-                    f'<p>{esc(c.generic_name or "generic name not listed")} &middot; {esc(c.drug_class or "class not listed")}</p></div>')
+                    f'<p>{ui.record_meta(c)}</p></div>')
         with b:
             if st.button("View record", key=f"view_{c.id}"):
                 st.session_state["selected_drug"] = c.id
                 st.switch_page("views/database.py")
 else:
-    ui.html('<div class="g-card"><h4>No match</h4><p>No reference record has a name equal to a word read from the '
-            'label (or the database was unavailable). You can search manually in the Medicine Database.</p></div>')
+    ui.html('<div class="g-card"><h4>No match</h4><p>No record in the BPOM register snapshot '
+            f'({esc(backend.snapshot_date() or "date unknown")}, third-party copy) matches the registration number, '
+            'the package or a word read from the label, or the database was unavailable. '
+            'You can search manually in the Medicine Database.</p></div>')
 
 with st.expander("Extracted raw text"):
     if p.raw_text:

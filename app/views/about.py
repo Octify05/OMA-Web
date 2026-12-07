@@ -1,6 +1,6 @@
 import streamlit as st
 
-from app.components import ui
+from app.components import backend, ui
 
 ui.html('<div style="height:1rem"></div><div class="oma-eyebrow">About OMA</div>'
         '<h1 class="oma-h1" style="font-size:clamp(2rem,4vw,3rem)">Medicine information, <b>with its limits shown</b></h1>')
@@ -44,8 +44,9 @@ with f:
 ui.html('<h2 class="oma-h2">Limitations and transparency</h2>')
 g, h = st.columns(2, gap="medium")
 with g:
-    ui.html(ui.card("Reference data", "The medicine database holds third-party consumer drug monographs, mostly "
-                    "US-oriented, partly machine-translated. It is not an official Indonesian label source.", "i"))
+    ui.html(ui.card("Reference data", "The medicine database holds a third-party copy of a BPOM product register "
+                    f"snapshot {backend.snapshot_dated()}. It may be out of date. "
+                    "Explanations are drafts awaiting pharmacist review.", "i"))
 with h:
     ui.html(ui.card("Not medical advice", "OMA does not diagnose, personalise doses or confirm that a product is "
                     "genuine. Not yet available: AI explanations, text-to-speech and official registry lookup. "

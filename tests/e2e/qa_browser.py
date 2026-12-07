@@ -148,7 +148,7 @@ def db_checks(pg, dialogs: list[str]) -> None:
     check("Functional", "Record detail with Unverified label", "Unverified" in body and "Uses" in body)
     check("Functional", "No raw JSON artifacts in record text", '["' not in body and '","' not in body)
     check("UI/UX", "No heading anchor-link icons", pg.locator("[data-testid='stHeaderActionElements']:visible").count() == 0)
-    check("Functional", "Dosage labelled as quoted from source", "as quoted from the source" in body)
+    check("Functional", "Dosage labelled as not provided", "Dosage (not provided)" in body)
     shot(pg, "10_db_detail")
     pg.get_by_role("button", name="Back to search").click(); wait_text(pg, "Search by medicine"); settle(pg)
     box = pg.get_by_placeholder("e.g. paracetamol")

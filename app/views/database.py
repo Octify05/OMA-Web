@@ -4,14 +4,14 @@ from app.components import backend, ui
 from services import drug_search
 from services.text_safety import esc, html_to_text, safe_http_url
 
-LABELS = {"uses": "Uses", "warnings": "Warnings", "before_taking": "Before taking", "dosage": "Dosage (as quoted from the source)",
+LABELS = {"uses": "Uses", "warnings": "Warnings", "before_taking": "Before taking", "dosage": "Dosage (not provided)",
           "side_effects": "Side effects", "interactions": "Interactions"}
 
 ui.html('<div style="height:1rem"></div><div class="oma-eyebrow">Medicine database</div>'
         '<h1 class="oma-h1" style="font-size:clamp(2rem,4vw,3rem)">Explore medicines</h1>')
-ui.notice("Reference records are third-party consumer drug monographs, mostly US-oriented, and are UNVERIFIED. "
-          "They are not an official Indonesian source and not medical advice. Dosage text is quoted from the source "
-          "and is not personalised.", info=True)
+ui.notice("Reference records come from a third-party copy of the BPOM product register, a snapshot "
+          f"{backend.snapshot_dated()}. They are UNVERIFIED, may be out of date, and are not medical advice. "
+          "Explanations are drafts awaiting pharmacist review. No dosage is shown.", info=True)
 st.write("")
 
 eng = backend.source_engine()
@@ -71,8 +71,7 @@ st.caption(f"{len(results)} result(s){' (showing the first 25)' if len(results) 
 for r in results:
     a, b = st.columns([4, 1])
     with a:
-        ui.html(f'<div class="g-card"><h4>{esc(r.name)}</h4><p>{esc(r.generic_name or "generic name not listed")} '
-                f'&middot; {esc(r.drug_class or "class not listed")}</p></div>')
+        ui.html(f'<div class="g-card"><h4>{esc(r.name)}</h4><p>{ui.record_meta(r)}</p></div>')
     with b:
         if st.button("View", key=f"v_{r.id}"):
             st.session_state["selected_drug"] = r.id
