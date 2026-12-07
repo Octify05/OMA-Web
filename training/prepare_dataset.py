@@ -9,6 +9,7 @@ Run:  .venv-train/Scripts/python training/prepare_dataset.py [--src PATH] [--dst
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -22,8 +23,47 @@ IMG_EXT = {".jpg", ".jpeg", ".png"}
 
 
 def source_photo(name: str) -> str:
-    """'20231024_190933_jpg.rf.<hash>.jpg' -> '20231024_190933_jpg' (the photo before augmentation)."""
-    return name.split(".rf.")[0] if ".rf." in name else Path(name).stem
+    """'20231024_190933_jpg.rf.<hash>.jpg' -> '20231024_190933' (the photo before augmentation).
+    The original-extension token is dropped: 'IMG_2607_png' and 'IMG_2607_jpg' are the same photo."""
+    stem = name.split(".rf.")[0] if ".rf." in name else Path(name).stem
+    return re.sub(r"_(jpe?g|png)$", "", stem, flags=re.I)
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def dhash(path: Path, size: int = 8) -> int:
+    """64-bit difference hash: near-identical photos (re-encoded, resized, slightly brightened) differ by few bits."""
+    from PIL import Image
+    with Image.open(path) as im:
+        g = im.convert("L").resize((size + 1, size), Image.Resampling.LANCZOS)
+        px = list(g.tobytes())  # one byte per pixel in mode "L"
+    bits = 0
+    for r in range(size):
+        for c in range(size):
+            bits = (bits << 1) | (px[r * (size + 1) + c] > px[r * (size + 1) + c + 1])
+    return bits
+
+
+def hash_report(images: dict[str, list[Path]], max_hamming: int) -> dict:
+    """Exact (SHA-256) and near (dHash) duplicates across splits. Lists every pair found."""
+    exact: dict[str, list[str]] = {}
+    dh: list[tuple[str, str, int]] = []
+    for split, paths in images.items():
+        for p in paths:
+            exact.setdefault(sha256(p), []).append(f"{split}/{p.name}")
+            dh.append((split, p.name, dhash(p)))
+    exact_cross = [v for v in exact.values() if len({x.split("/")[0] for x in v}) > 1]
+    exact_within = [v for v in exact.values() if len(v) > 1 and len({x.split("/")[0] for x in v}) == 1]
+    near = []
+    for i, (s1, n1, h1) in enumerate(dh):
+        for s2, n2, h2 in dh[i + 1:]:
+            if s1 != s2 and bin(h1 ^ h2).count("1") <= max_hamming:
+                near.append({"a": f"{s1}/{n1}", "b": f"{s2}/{n2}", "hamming": bin(h1 ^ h2).count("1")})
+    return {"images_hashed": len(dh), "exact_duplicates_across_splits": exact_cross,
+            "exact_duplicates_within_a_split": len(exact_within), "near_duplicates_across_splits": near,
+            "max_hamming": max_hamming}
 
 
 def read_names(data_yaml: Path) -> list[str]:
@@ -56,6 +96,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", type=Path, default=DEFAULT_SRC)
     ap.add_argument("--dst", type=Path, default=DEFAULT_DST)
+    ap.add_argument("--max-hamming", type=int, default=4, help="dHash distance that counts as a near-duplicate")
     a = ap.parse_args()
     src, dst = a.src.resolve(), a.dst.resolve()
     if not (src / "data.yaml").is_file():
@@ -67,7 +108,20 @@ def main() -> None:
     images = {s: sorted(p for p in (src / s / "images").iterdir() if p.suffix.lower() in IMG_EXT) for s in SPLITS}
     eval_photos = {source_photo(p.name) for s in ("valid", "test") for p in images[s]}
 
-    report: dict = {"source": str(src), "classes": names, "splits": {}, "dropped_from_train": [], "problems": []}
+    # Leakage check on the pixels too: every train image that is an exact or near copy of a valid/test image is
+    # dropped. Valid/test pairs are reported (they are Roboflow's split; changing it would change the benchmark).
+    hashes = hash_report(images, a.max_hamming)
+    train_leaks = {pair_side.split("/", 1)[1]
+                   for group in hashes["exact_duplicates_across_splits"] for pair_side in group
+                   if pair_side.startswith("train/")}
+    # near pairs are always across splits, so a train side's partner is a valid/test image
+    train_leaks |= {x.split("/", 1)[1] for n in hashes["near_duplicates_across_splits"] for x in (n["a"], n["b"])
+                    if x.startswith("train/")}
+    leaked_photos = {source_photo(n) for n in train_leaks}  # drop every augmented copy of a leaked photo
+    train_leaks |= {p.name for p in images["train"] if source_photo(p.name) in leaked_photos}
+
+    report: dict = {"source": str(src), "classes": names, "splits": {}, "dropped_from_train": [],
+                    "dropped_from_train_by_hash": [], "hash_check": hashes, "problems": []}
     for split in SPLITS:
         (dst / split / "images").mkdir(parents=True)
         (dst / split / "labels").mkdir(parents=True)
@@ -75,6 +129,9 @@ def main() -> None:
         for img in images[split]:
             if split == "train" and source_photo(img.name) in eval_photos:
                 report["dropped_from_train"].append(img.name)
+                continue
+            if split == "train" and img.name in train_leaks:
+                report["dropped_from_train_by_hash"].append(img.name)
                 continue
             label = src / split / "labels" / (img.stem + ".txt")
             if not label.is_file():
@@ -97,6 +154,12 @@ def main() -> None:
 
     print(json.dumps({k: report[k] for k in ("splits",)}, indent=2))
     print(f"dropped from train (photo also in valid/test): {len(report['dropped_from_train'])} images")
+    print(f"hash check: {hashes['images_hashed']} images, exact duplicates across splits: "
+          f"{len(hashes['exact_duplicates_across_splits'])}, near duplicates across splits (dHash <= {a.max_hamming}): "
+          f"{len(hashes['near_duplicates_across_splits'])}; extra train images dropped: "
+          f"{len(report['dropped_from_train_by_hash'])}")
+    for n in hashes["near_duplicates_across_splits"][:30]:
+        print(f"   near: {n['a']}  ~  {n['b']}  (hamming {n['hamming']})")
     print(f"label problems: {len(report['problems'])}")
     for p in report["problems"][:20]:
         print("  ", p)
