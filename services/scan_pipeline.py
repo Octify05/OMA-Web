@@ -15,6 +15,7 @@ from services import detection_service, drug_search, name_finder
 from services.detection_service import Detection, DetectorUnavailableError
 from services.expiry_service import ExpiryResult, expiry_status, parse_expiry
 from services.label_parser import ParsedLabel
+from services.medicine_data import MedicineData, normalize_nie
 from services.ocr_service import OcrLine, scan_with_details
 
 # Registry (BPOM) verification is not available: no verified dataset / official source yet.
@@ -74,6 +75,29 @@ def _name_from_text(rep: ScanReport) -> None:
         rep.parsed.fields.brand_name, rep.name_source = big, "largest_text"
 
 
+MAX_CANDIDATES = 15
+
+
+def _bpom_candidates(data: MedicineData, rep: ScanReport, tokens: list[str]) -> list[drug_search.DrugSummary]:
+    """Possible matches from the BPOM data, strongest evidence first, without duplicates:
+    1. the registration number read from the label (exact NIE match);
+    2. the detector's class -> candidate NIEs (vision_yolo_class_to_bpom_nie.csv), a hint only;
+    3. product names equal to a word or name read from the label.
+    Nothing is picked automatically: all stay 'Needs review' candidates."""
+    found: list[drug_search.DrugSummary] = []
+    nie = normalize_nie(rep.parsed.fields.bpom_number)
+    if nie:
+        p = data.product(nie)
+        if p:
+            found.append(drug_search.from_product(p))
+    if rep.detections:
+        found += [drug_search.from_product(p) for p in data.yolo_candidates(rep.detections[0].label)]
+    found += drug_search.find_exact_names(data, tokens)
+    seen: set[str] = set()
+    unique = [c for c in found if not (c.id in seen or seen.add(c.id))]
+    return unique[:MAX_CANDIDATES]
+
+
 def run_scan(image_bytes: bytes, max_bytes: int, engine: Engine | None = None,
              today: date | None = None) -> ScanReport:
     """Raises InvalidUploadError / OMAError / OcrUnavailableError for the UI to show; never fakes output."""
@@ -91,7 +115,10 @@ def run_scan(image_bytes: bytes, max_bytes: int, engine: Engine | None = None,
         if name:
             tokens += [name, name.split()[0]]
         try:
-            rep.candidates = drug_search.find_exact_names(engine, tokens)
+            if isinstance(engine, MedicineData):
+                rep.candidates = _bpom_candidates(engine, rep, tokens)
+            else:
+                rep.candidates = drug_search.find_exact_names(engine, tokens)
         except Exception:  # DB down must not break the scan result
             rep.notes.append("Basis data obat tidak dapat dihubungi; pencocokan dilewati.")
     rep.elapsed_s = time.time() - t0
