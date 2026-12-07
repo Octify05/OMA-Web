@@ -10,7 +10,7 @@ from services import detection_service as ds
 from services import medicine_data as md
 from services.detection_service import Detection
 from services.label_parser import parse_label_text
-from services.medicine_data import InteractionResult, interactions_text, normalize_nie
+from services.medicine_data import VISIBLE_PAIRS, InteractionResult, interactions_text, normalize_nie
 
 PROCOLD = "DTL1111641504A1"     # PROCOLD FLU & BATUK
 VICKS_44 = "DTL0304518837A1"    # Doxylamine has no plain-language explanation yet
@@ -88,6 +88,21 @@ def test_procold_interactions_list_major_moderate_and_count_the_rest(data):
     assert "Paracetamol, Major" in text and "pasangan lain" in text and "DDInter" in text
     assert "Minor (" not in text and "Unknown (" not in text  # those are counted, not listed
     assert any("paracetamol" in w for w in res.combination_warnings)
+
+
+def test_interaction_text_caps_visible_pairs_major_first_and_counts_the_rest():
+    inter = InteractionResult(by_ingredient={
+        "A": {"Major": [f"a{i}" for i in range(10)], "Moderate": [f"am{i}" for i in range(20)]},
+        "B": {"Major": [f"b{i}" for i in range(8)]}})
+    text = interactions_text(inter)
+    listed = [p.strip(" .") for ln in text.splitlines() if ln.startswith("- ") and "): " in ln
+              for p in ln.split("): ", 1)[1].split(",")]
+    assert len(listed) == VISIBLE_PAIRS
+    assert all(not p.startswith("am") for p in listed)  # 18 Major pairs fill the cap before any Moderate
+    assert "- A, Major (10): a0, a1, a2, a3, a4, a5, a6, a7." in text  # ingredients take turns
+    assert "- B, Major (8): b0, b1, b2, b3, b4, b5, b6." in text
+    assert f"dan {10 + 8 + 20 - VISIBLE_PAIRS} pasangan Major/Moderate lainnya" in text
+    assert inter.count("Major") == 18 and inter.count("Moderate") == 20  # data itself stays complete
 
 
 # ---- records for the existing Database page

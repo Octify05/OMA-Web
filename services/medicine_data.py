@@ -36,6 +36,7 @@ SNAPSHOT_LABEL = "7 Sep 2026"
 SOURCE = (f"BPOM register snapshot {SNAPSHOT_LABEL} (third-party copy; check cekbpom.pom.go.id) · "
           "explanations: OMA draft, pending pharmacist review · interactions: DDInter 2.0 (CC BY-NC-SA 4.0)")
 DDI_SOURCE = "DDInter 2.0, CC BY-NC-SA 4.0"
+VISIBLE_PAIRS = 15  # interaction partners listed in the record text; the full list stays in interaction_data
 
 
 class MedicineDataUnavailable(OMAError):
@@ -276,10 +277,22 @@ def interactions_text(inter: InteractionResult) -> str:
         lines += ["Kombinasi bahan dalam produk ini:"] + [f"- {w}" for w in inter.combination_warnings] + [""]
     if inter.has_data:
         lines.append(f"Interaksi dengan obat lain ({DDI_SOURCE}):")
-        for ing, levels in inter.by_ingredient.items():
-            for level in ("Major", "Moderate"):
-                if levels.get(level):
-                    lines.append(f"- {ing}, {level} ({len(levels[level])}): " + ", ".join(levels[level]) + ".")
+        # Major first, then Moderate; within a level, ingredients take turns so none is crowded out.
+        budget, hidden = VISIBLE_PAIRS, 0
+        for level in ("Major", "Moderate"):
+            pools = {ing: lv.get(level) or [] for ing, lv in inter.by_ingredient.items()}
+            taken = dict.fromkeys(pools, 0)
+            while budget and any(taken[i] < len(p) for i, p in pools.items()):
+                for ing, partners in pools.items():
+                    if budget and taken[ing] < len(partners):
+                        taken[ing] += 1
+                        budget -= 1
+            for ing, partners in pools.items():
+                hidden += len(partners) - taken[ing]
+                if taken[ing]:
+                    lines.append(f"- {ing}, {level} ({len(partners)}): " + ", ".join(partners[:taken[ing]]) + ".")
+        if hidden:
+            lines.append(f"- dan {hidden} pasangan Major/Moderate lainnya.")
         if inter.other_count:
             lines.append(f"- {inter.other_count} pasangan lain (Minor atau tingkat tidak diketahui) tidak ditampilkan.")
     else:
