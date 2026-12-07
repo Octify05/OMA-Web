@@ -16,3 +16,5 @@ qa_evidence/
 data/datasets/
 runs/
 yolo26*.pt
+data/oma/*.jsonl
+data/oma/*.sqlite
