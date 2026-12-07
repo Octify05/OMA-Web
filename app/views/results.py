@@ -100,7 +100,7 @@ if rep.candidates:
                 st.switch_page("views/database.py")
 else:
     ui.html('<div class="g-card"><h4>No match</h4><p>No record in the BPOM register snapshot '
-            f'({esc(backend.snapshot_date() or "date unknown")}, third-party copy) matches the registration number, '
+            f'({esc(backend.snapshot_label() or "date unknown")}, third-party copy) matches the registration number, '
             'the package or a word read from the label, or the database was unavailable. '
             'You can search manually in the Medicine Database.</p></div>')
 

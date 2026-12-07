@@ -47,9 +47,15 @@ def snapshot_date() -> str | None:
         return None
 
 
+def snapshot_label() -> str | None:
+    """The snapshot date for display, with non-breaking hyphens (U+2011) so it never wraps mid-date."""
+    d = snapshot_date()
+    return d.replace("-", "‑") if d else None
+
+
 def snapshot_dated() -> str:
     """'dated 2026-09-07' for copy, taken from the data; 'of unknown date' when the data is unavailable."""
-    d = snapshot_date()
+    d = snapshot_label()
     return f"dated {d}" if d else "of unknown date"
 
 
