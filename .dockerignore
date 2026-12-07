@@ -18,3 +18,9 @@ runs/
 yolo26*.pt
 data/oma/*.jsonl
 data/oma/*.sqlite
+data/oma/*.csv
+data/oma/*.txt
+data/oma/official/
+data/oma/rebuilt/
+training/reports/
+training/data_checks/
