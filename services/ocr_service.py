@@ -179,7 +179,7 @@ def scan_with_details(image_bytes: bytes, max_bytes: int, auto_rotate: bool = Tr
                 best = (q, cand, cp, deg)
         _, lines, parsed, rotation = best
     if lines and avg(lines) < 0.5:
-        parsed.warnings.append("Low OCR confidence. Check and correct the results manually.")
+        parsed.warnings.append("The text was hard to read. Check every value below against the package.")
     if rotation:
         parsed.warnings.append(f"The image was rotated {rotation}° automatically to read the text.")
     if not _useful(parsed) and parsed.raw_text:

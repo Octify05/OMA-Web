@@ -37,7 +37,7 @@ def test_low_confidence_lines_dropped_and_text_parsed(monkeypatch):
 
 def test_low_average_confidence_warns(monkeypatch):
     _patch(monkeypatch, [(None, "Alphacetin 500 mg", 0.35), (None, "tablet", 0.4)])
-    assert any("Low OCR confidence" in w for w in scan_label(PNG, 1000).warnings)
+    assert any("hard to read" in w for w in scan_label(PNG, 1000).warnings)
 
 
 def test_opencv_preprocess_real_image():
