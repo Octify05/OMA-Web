@@ -1,0 +1,567 @@
+{
+  "sizes": {
+    "distinct_raw_strings": 1678,
+    "classes": 1405,
+    "train_raw_strings": 1174,
+    "valid_raw_strings": 252,
+    "test_raw_strings": 252,
+    "train_examples_with_names": 2665,
+    "valid_clean": 118,
+    "valid_noisy": 1226,
+    "test_clean": 131,
+    "test_noisy": 1231,
+    "dropped_from_clean_eval_identical_to_a_training_name": {
+      "valid": 134,
+      "test": 121
+    }
+  },
+  "selection_on_valid": [
+    {
+      "model": "logreg",
+      "C": 1.0,
+      "noise_augmentation": false,
+      "n": 1226,
+      "top1_accuracy": 0.1183,
+      "wrong_rate": 0.8817,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.1183,
+      "fit_seconds": 216.3
+    },
+    {
+      "model": "logreg",
+      "C": 10.0,
+      "noise_augmentation": false,
+      "n": 1226,
+      "top1_accuracy": 0.8344,
+      "wrong_rate": 0.1656,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.8344,
+      "fit_seconds": 663.5
+    },
+    {
+      "model": "logreg",
+      "C": 50.0,
+      "noise_augmentation": false,
+      "n": 1226,
+      "top1_accuracy": 0.9029,
+      "wrong_rate": 0.0971,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.9029,
+      "fit_seconds": 114.2
+    },
+    {
+      "model": "linear_svm",
+      "C": 0.1,
+      "noise_augmentation": false,
+      "n": 1226,
+      "top1_accuracy": 0.6941,
+      "wrong_rate": 0.3059,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.6941,
+      "fit_seconds": 9.4
+    },
+    {
+      "model": "linear_svm",
+      "C": 0.5,
+      "noise_augmentation": false,
+      "n": 1226,
+      "top1_accuracy": 0.8214,
+      "wrong_rate": 0.1786,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.8214,
+      "fit_seconds": 10.3
+    },
+    {
+      "model": "linear_svm",
+      "C": 2.0,
+      "noise_augmentation": false,
+      "n": 1226,
+      "top1_accuracy": 0.9078,
+      "wrong_rate": 0.0922,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.9078,
+      "fit_seconds": 11.6
+    },
+    {
+      "model": "linear_svm",
+      "C": 0.1,
+      "noise_augmentation": true,
+      "n": 1226,
+      "top1_accuracy": 0.8515,
+      "wrong_rate": 0.1485,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.8515,
+      "fit_seconds": 54.2
+    },
+    {
+      "model": "linear_svm",
+      "C": 0.5,
+      "noise_augmentation": true,
+      "n": 1226,
+      "top1_accuracy": 0.9127,
+      "wrong_rate": 0.0873,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.9127,
+      "fit_seconds": 52.2
+    },
+    {
+      "model": "linear_svm",
+      "C": 2.0,
+      "noise_augmentation": true,
+      "n": 1226,
+      "top1_accuracy": 0.9192,
+      "wrong_rate": 0.0808,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.9192,
+      "fit_seconds": 119.2
+    }
+  ],
+  "chosen_model": {
+    "model": "linear_svm",
+    "C": 2.0,
+    "noise_augmentation": true,
+    "n": 1226,
+    "top1_accuracy": 0.9192,
+    "wrong_rate": 0.0808,
+    "not_sure_rate": 0.0,
+    "accuracy_when_answering": 0.9192,
+    "fit_seconds": 119.2
+  },
+  "baseline_valid_noisy": {
+    "n": 1226,
+    "top1_accuracy": 0.0856,
+    "wrong_rate": 0.0008,
+    "not_sure_rate": 0.9135,
+    "accuracy_when_answering": 0.9906
+  },
+  "valid_thresholds": [
+    {
+      "threshold": 0.0,
+      "n": 1226,
+      "top1_accuracy": 0.9192,
+      "wrong_rate": 0.0808,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.9192
+    },
+    {
+      "threshold": 0.2,
+      "n": 1226,
+      "top1_accuracy": 0.0,
+      "wrong_rate": 0.0,
+      "not_sure_rate": 1.0,
+      "accuracy_when_answering": null
+    },
+    {
+      "threshold": 0.3,
+      "n": 1226,
+      "top1_accuracy": 0.0,
+      "wrong_rate": 0.0,
+      "not_sure_rate": 1.0,
+      "accuracy_when_answering": null
+    },
+    {
+      "threshold": 0.4,
+      "n": 1226,
+      "top1_accuracy": 0.0,
+      "wrong_rate": 0.0,
+      "not_sure_rate": 1.0,
+      "accuracy_when_answering": null
+    },
+    {
+      "threshold": 0.5,
+      "n": 1226,
+      "top1_accuracy": 0.0,
+      "wrong_rate": 0.0,
+      "not_sure_rate": 1.0,
+      "accuracy_when_answering": null
+    },
+    {
+      "threshold": 0.6,
+      "n": 1226,
+      "top1_accuracy": 0.0,
+      "wrong_rate": 0.0,
+      "not_sure_rate": 1.0,
+      "accuracy_when_answering": null
+    },
+    {
+      "threshold": 0.7,
+      "n": 1226,
+      "top1_accuracy": 0.0,
+      "wrong_rate": 0.0,
+      "not_sure_rate": 1.0,
+      "accuracy_when_answering": null
+    },
+    {
+      "threshold": 0.8,
+      "n": 1226,
+      "top1_accuracy": 0.0,
+      "wrong_rate": 0.0,
+      "not_sure_rate": 1.0,
+      "accuracy_when_answering": null
+    },
+    {
+      "threshold": 0.9,
+      "n": 1226,
+      "top1_accuracy": 0.0,
+      "wrong_rate": 0.0,
+      "not_sure_rate": 1.0,
+      "accuracy_when_answering": null
+    }
+  ],
+  "chosen_threshold": 0.2,
+  "threshold_rule": "highest validation accuracy whose wrong-answer rate is not above the baseline's",
+  "test_noisy": {
+    "baseline": {
+      "n": 1231,
+      "top1_accuracy": 0.0812,
+      "wrong_rate": 0.0008,
+      "not_sure_rate": 0.918,
+      "accuracy_when_answering": 0.9901
+    },
+    "model_no_abstention": {
+      "n": 1231,
+      "top1_accuracy": 0.9277,
+      "wrong_rate": 0.0723,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.9277,
+      "top3_accuracy": 0.9919
+    },
+    "model_with_abstention": {
+      "n": 1231,
+      "top1_accuracy": 0.0,
+      "wrong_rate": 0.0,
+      "not_sure_rate": 1.0,
+      "accuracy_when_answering": null
+    },
+    "thresholds": [
+      {
+        "threshold": 0.0,
+        "n": 1231,
+        "top1_accuracy": 0.9277,
+        "wrong_rate": 0.0723,
+        "not_sure_rate": 0.0,
+        "accuracy_when_answering": 0.9277
+      },
+      {
+        "threshold": 0.2,
+        "n": 1231,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.3,
+        "n": 1231,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.4,
+        "n": 1231,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.5,
+        "n": 1231,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.6,
+        "n": 1231,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.7,
+        "n": 1231,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.8,
+        "n": 1231,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.9,
+        "n": 1231,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      }
+    ],
+    "classes_seen_only_by_name": {
+      "n": 1000,
+      "baseline": {
+        "n": 1000,
+        "top1_accuracy": 0.075,
+        "wrong_rate": 0.001,
+        "not_sure_rate": 0.924,
+        "accuracy_when_answering": 0.9868
+      },
+      "model_with_abstention": {
+        "n": 1000,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      }
+    }
+  },
+  "rarest_classes_test_noisy": [
+    {
+      "class": "a california 07 2009 pdm09-like virus",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 1
+    },
+    {
+      "class": "a victoria 2570 2019 pdm09 - like virus a victoria",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 1
+    },
+    {
+      "class": "acetic acid",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 1
+    },
+    {
+      "class": "alclometasone",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 0
+    },
+    {
+      "class": "aluminium hydroxide with magnesium hydroxide magnesium hydroxide",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 0
+    },
+    {
+      "class": "amitriptyline",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 1
+    },
+    {
+      "class": "aztreonam",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 0
+    },
+    {
+      "class": "b washington 02 2019 - like virus b washington",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 0
+    },
+    {
+      "class": "benzyl nicotinate",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 0
+    },
+    {
+      "class": "brolucizumab",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 0
+    },
+    {
+      "class": "cabazitaxel",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 0
+    },
+    {
+      "class": "cefamandole nafate",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 1
+    },
+    {
+      "class": "ceftazidime",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 0
+    },
+    {
+      "class": "cyclopentolate",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 0
+    },
+    {
+      "class": "dacarbazine",
+      "rows_in_data": 1,
+      "examples": 5,
+      "model_errors": [],
+      "model_not_sure": 5,
+      "baseline_right": 0
+    }
+  ],
+  "test_clean": {
+    "baseline": {
+      "n": 131,
+      "top1_accuracy": 1.0,
+      "wrong_rate": 0.0,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 1.0
+    },
+    "model_no_abstention": {
+      "n": 131,
+      "top1_accuracy": 0.9542,
+      "wrong_rate": 0.0458,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.9542,
+      "top3_accuracy": 1.0
+    },
+    "model_with_abstention": {
+      "n": 131,
+      "top1_accuracy": 0.0,
+      "wrong_rate": 0.0,
+      "not_sure_rate": 1.0,
+      "accuracy_when_answering": null
+    },
+    "thresholds": [
+      {
+        "threshold": 0.0,
+        "n": 131,
+        "top1_accuracy": 0.9542,
+        "wrong_rate": 0.0458,
+        "not_sure_rate": 0.0,
+        "accuracy_when_answering": 0.9542
+      },
+      {
+        "threshold": 0.2,
+        "n": 131,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.3,
+        "n": 131,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.4,
+        "n": 131,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.5,
+        "n": 131,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.6,
+        "n": 131,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.7,
+        "n": 131,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.8,
+        "n": 131,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      },
+      {
+        "threshold": 0.9,
+        "n": 131,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      }
+    ],
+    "classes_seen_only_by_name": {
+      "n": 91,
+      "baseline": {
+        "n": 91,
+        "top1_accuracy": 1.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 0.0,
+        "accuracy_when_answering": 1.0
+      },
+      "model_with_abstention": {
+        "n": 91,
+        "top1_accuracy": 0.0,
+        "wrong_rate": 0.0,
+        "not_sure_rate": 1.0,
+        "accuracy_when_answering": null
+      }
+    }
+  },
+  "target_met": false,
+  "seconds": 1284.4
+}

@@ -1,0 +1,104 @@
+{
+  "note": "validation split only; margin = top-1 minus top-2 SVM score",
+  "model": {
+    "model": "linear_svm",
+    "C": 2.0,
+    "noise_augmentation": true,
+    "n": 1226,
+    "top1_accuracy": 0.9192,
+    "wrong_rate": 0.0808,
+    "not_sure_rate": 0.0,
+    "accuracy_when_answering": 0.9192,
+    "fit_seconds": 119.2
+  },
+  "baseline_valid_noisy": {
+    "n": 1226,
+    "top1_accuracy": 0.0856,
+    "wrong_rate": 0.0008,
+    "not_sure_rate": 0.9135,
+    "accuracy_when_answering": 0.9906
+  },
+  "softmax_confidence_max_on_valid": 0.008110758552418107,
+  "rows": [
+    {
+      "margin_threshold": 0.0,
+      "n": 1226,
+      "top1_accuracy": 0.9192,
+      "wrong_rate": 0.0808,
+      "not_sure_rate": 0.0,
+      "accuracy_when_answering": 0.9192
+    },
+    {
+      "margin_threshold": 0.05,
+      "n": 1226,
+      "top1_accuracy": 0.9103,
+      "wrong_rate": 0.0669,
+      "not_sure_rate": 0.0228,
+      "accuracy_when_answering": 0.9316
+    },
+    {
+      "margin_threshold": 0.1,
+      "n": 1226,
+      "top1_accuracy": 0.907,
+      "wrong_rate": 0.0571,
+      "not_sure_rate": 0.0359,
+      "accuracy_when_answering": 0.9408
+    },
+    {
+      "margin_threshold": 0.15,
+      "n": 1226,
+      "top1_accuracy": 0.8964,
+      "wrong_rate": 0.0522,
+      "not_sure_rate": 0.0514,
+      "accuracy_when_answering": 0.945
+    },
+    {
+      "margin_threshold": 0.2,
+      "n": 1226,
+      "top1_accuracy": 0.8883,
+      "wrong_rate": 0.0432,
+      "not_sure_rate": 0.0685,
+      "accuracy_when_answering": 0.9536
+    },
+    {
+      "margin_threshold": 0.3,
+      "n": 1226,
+      "top1_accuracy": 0.8597,
+      "wrong_rate": 0.0294,
+      "not_sure_rate": 0.1109,
+      "accuracy_when_answering": 0.967
+    },
+    {
+      "margin_threshold": 0.4,
+      "n": 1226,
+      "top1_accuracy": 0.8214,
+      "wrong_rate": 0.0212,
+      "not_sure_rate": 0.1574,
+      "accuracy_when_answering": 0.9748
+    },
+    {
+      "margin_threshold": 0.5,
+      "n": 1226,
+      "top1_accuracy": 0.792,
+      "wrong_rate": 0.0179,
+      "not_sure_rate": 0.19,
+      "accuracy_when_answering": 0.9778
+    },
+    {
+      "margin_threshold": 0.6,
+      "n": 1226,
+      "top1_accuracy": 0.7529,
+      "wrong_rate": 0.0147,
+      "not_sure_rate": 0.2325,
+      "accuracy_when_answering": 0.9809
+    },
+    {
+      "margin_threshold": 0.8,
+      "n": 1226,
+      "top1_accuracy": 0.6582,
+      "wrong_rate": 0.0106,
+      "not_sure_rate": 0.3312,
+      "accuracy_when_answering": 0.9841
+    }
+  ]
+}
