@@ -123,6 +123,7 @@ class ProductSummary:
     golongan: str      # Obat bebas / Obat bebas terbatas / Obat keras / ...
     status_izin: str   # Berlaku / Kedaluwarsa / Tidak diketahui, worked out from masa_berlaku at query time
     pendaftar: str = ""  # registrant / manufacturer as registered
+    masa_berlaku: str = ""  # registration valid until (YYYY-MM-DD) as in the snapshot; '' when not in the data
 
 
 @dataclass
@@ -144,8 +145,9 @@ class InteractionResult:
 def _summary(r, today: date | None = None) -> ProductSummary:
     comp = ", ".join(p.strip() for p in (r["komposisi"] or "").split("|") if p.strip())
     status = STATUS_LABEL[registration_status(r["masa_berlaku"], today)]
+    until = str(r["masa_berlaku"] or "")[:10] if status != STATUS_LABEL["unknown"] else ""
     return ProductSummary(r["nie"], r["nama_produk"] or "", comp, r["golongan"] or "", status,
-                          (r["pendaftar"] or "").strip())
+                          (r["pendaftar"] or "").strip(), until)
 
 
 _VALID_FIRST = "CASE WHEN substr(coalesce(masa_berlaku,''),1,10) >= :today THEN 0 ELSE 1 END"

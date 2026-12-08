@@ -158,14 +158,16 @@ def test_scan_candidates_nie_first_then_yolo_hint_no_duplicates(data, monkeypatc
     ids = [c.id for c in rep.candidates]
     assert ids[0] == PROCOLD and len(ids) == len(set(ids))
     assert {"DTL2211647317A1", "DTL1611644904A1"} <= set(ids)
-    assert rep.bpom_status == "pending"  # the Results BPOM row stays Pending
+    assert rep.bpom_status == "pending"  # never "verified"
+    assert rep.nie_lookup == "found" and rep.nie_match.id == PROCOLD and rep.nie_match.reg_status == "valid"
 
 
 def test_scan_unknown_nie_and_no_detection_gives_no_candidates(data, monkeypatch):
     monkeypatch.setattr(scan_pipeline, "scan_with_details",
-                        lambda b, m: (parse_label_text("ZETAMOL kaplet\nReg. DTL0000000000A1"), [], 0))
+                        lambda b, m: (parse_label_text("QXZOLAMIN kaplet\nReg. DTL0000000000A1"), [], 0))  # invented name
     monkeypatch.setattr(ds, "detect", lambda b: [])
-    assert scan_pipeline.run_scan(b"img", 10, engine=data).candidates == []
+    rep = scan_pipeline.run_scan(b"img", 10, engine=data)
+    assert rep.candidates == [] and rep.nie_lookup == "not_found"
 
 
 # ---- AI rephrase guard (unconnected)

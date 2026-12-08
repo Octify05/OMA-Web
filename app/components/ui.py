@@ -17,7 +17,20 @@ STATUS = {
     "none": ("none", "Not detected"),
     "review": ("review", "Needs review"),
     "pending": ("pending", "Pending"),
+    "expired": ("alert", "Expired"),
+    "soon": ("soon", "Expires soon"),
+    "not_found": ("alert", "Not found"),
+    "reg_expired": ("alert", "Registration expired"),
 }
+
+
+# expiry status (services.expiry_service.ExpiryStatus value) -> pill. A valid date read from a photo still needs review.
+EXPIRY_STATUS = {"valid": "review", "expiring_soon": "soon", "expired": "expired", "unknown": "none"}
+
+
+def _nb(d: str) -> str:
+    """Date with non-breaking hyphens (U+2011) so it never wraps mid-date."""
+    return d.replace("-", "‑")
 
 
 def html(markup: str) -> None:
@@ -64,6 +77,39 @@ def record_meta(r) -> str:
     parts += [f"NIE {r.nie}"] if r.nie else []
     parts += [r.maker] if r.maker else []
     return " &middot; ".join(esc(p) for p in parts)
+
+
+def registration_text(r) -> str:
+    """Registration status of a reference record, from its snapshot date (plain text; '' for legacy rows)."""
+    status, until = getattr(r, "reg_status", ""), getattr(r, "reg_until", "")
+    if status == "valid" and until:
+        return f"registration valid until {_nb(until)}"
+    if status == "expired" and until:
+        return f"registration expired on {_nb(until)}"
+    return "registration date not in the data" if status else ""
+
+
+def registration_meta(r) -> str:
+    """Escaped row text for a possible match: record_meta plus its registration status."""
+    reg = registration_text(r)
+    return record_meta(r) + (f" &middot; {esc(reg)}" if reg else "")
+
+
+def nie_check(lookup: str, match, dated: str) -> tuple[str, str]:
+    """(status, note) for the registration-number row. `dated` is backend.snapshot_dated(), e.g. 'dated 2026-09-07'.
+    A number found in the snapshot is still unverified: it never proves the pack is genuine."""
+    snap = f"the BPOM register snapshot {dated} (third-party copy)"
+    if lookup == "found" and match is not None:
+        reg = registration_text(match)
+        status = "reg_expired" if getattr(match, "reg_status", "") == "expired" else "unverified"
+        return status, (f"Found in {snap}: {match.name}" + (f", {reg}" if reg else "") + ". "
+                        "This does not prove the pack is genuine. Check cekbpom.pom.go.id.")
+    if lookup == "not_found":
+        return "not_found", (f"Not found in {snap}. The number may be misread, or the product may not be "
+                             "registered. Check cekbpom.pom.go.id.")
+    if lookup:  # read, but the data could not be searched
+        return "pending", "Read from the label only. It could not be checked: the medicine database is unavailable."
+    return "none", "No registration number was found in the label text."
 
 
 def notice(text: str, info: bool = False) -> None:

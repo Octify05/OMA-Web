@@ -21,8 +21,10 @@ st.write("")
 
 left, right = st.columns([1.25, 1], gap="large")
 with left:
-    exp_status = {ExpiryStatus.VALID: "review", ExpiryStatus.EXPIRING_SOON: "review",
-                  ExpiryStatus.EXPIRED: "review", ExpiryStatus.UNKNOWN: "none"}[rep.expiry.status]
+    exp_status = ui.EXPIRY_STATUS[ExpiryStatus(rep.expiry.status).value]
+    # Reports made before the lookup existed have no nie_lookup: a number they read counts as not checked.
+    nie_status, nie_note = ui.nie_check(getattr(rep, "nie_lookup", "unchecked" if f.bpom_number else ""),
+                                        getattr(rep, "nie_match", None), backend.snapshot_dated())
     exp_value = rep.expiry.expiry_date.strftime("%d %b %Y") if rep.expiry.expiry_date else ""
     dets = getattr(rep, "detections", [])  # reports made before the detector existed have no such field
     source = getattr(rep, "name_source", "detector" if dets else "")
@@ -58,9 +60,7 @@ with left:
         ui.field_row("Strength", f.strength, "unverified" if f.strength else "none",
                      "One per active ingredient, in the same order." if len(ings) > 1 else ""),
         ui.field_row("Dosage form", f.dosage_form, "unverified" if f.dosage_form else "none"),
-        ui.field_row("BPOM registration number", f.bpom_number, "pending" if f.bpom_number else "none",
-                     "Read from the label only. Registry verification is not available yet." if f.bpom_number
-                     else "Registry verification is not available yet."),
+        ui.field_row("BPOM registration number", f.bpom_number, nie_status, nie_note),
         ui.field_row("Expiry date", exp_value, exp_status,
                      rep.expiry.message + (" (compared with this server's date)" if rep.expiry.expiry_date else "")),
         ui.field_row("Batch", p.batch, "unverified" if p.batch else "none"),
@@ -93,7 +93,7 @@ if rep.candidates:
         a, b = st.columns([4, 1])
         with a:
             ui.html(f'<div class="g-card"><h4>{esc(c.name)} {ui.pill("review")}</h4>'
-                    f'<p>{ui.record_meta(c)}</p></div>')
+                    f'<p>{ui.registration_meta(c)}</p></div>')
         with b:
             if st.button("View record", key=f"view_{c.id}"):
                 st.session_state["selected_drug"] = c.id

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from sqlalchemy import bindparam, create_engine, text
 from sqlalchemy.engine import Engine
 
-from services.medicine_data import MedicineData, ProductSummary
+from services.medicine_data import STATUS_LABEL, MedicineData, ProductSummary
 
 TABLE = "masterdata.drugs"
 SECTIONS = ("uses", "warnings", "before_taking", "dosage", "side_effects", "interactions")
@@ -31,6 +31,11 @@ class DrugSummary:
     url: str
     nie: str = ""    # BPOM registration number (MedicineData only)
     maker: str = ""  # registrant / manufacturer (MedicineData only)
+    reg_status: str = ""  # registration: valid / expired / unknown, worked out at query time; '' = not known (legacy)
+    reg_until: str = ""   # registration valid until (YYYY-MM-DD) as in the snapshot; '' when unknown
+
+
+_REG_STATUS = {label: key for key, label in STATUS_LABEL.items()}  # 'Berlaku' -> 'valid', ...
 
 
 def make_readonly_engine(url: str) -> Engine:
@@ -58,7 +63,8 @@ def _row(r) -> DrugSummary:
 def from_product(p: ProductSummary, source: str = "") -> DrugSummary:
     """BPOM product -> the summary the UI renders: id = NIE, generic name = registered composition, class = golongan."""
     return DrugSummary(id=p.nie, name=p.name, generic_name=p.composition, drug_class=p.golongan, source=source,
-                       url="", nie=p.nie, maker=p.pendaftar)
+                       url="", nie=p.nie, maker=p.pendaftar, reg_status=_REG_STATUS.get(p.status_izin, "unknown"),
+                       reg_until=p.masa_berlaku)
 
 
 def search_drugs(engine: Engine, query: str, limit: int = 25) -> list[DrugSummary]:

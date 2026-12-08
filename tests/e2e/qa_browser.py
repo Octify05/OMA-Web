@@ -236,7 +236,7 @@ def run(base: str, headless: bool) -> None:
         pg.wait_for_timeout(1500)
         page_txt = pg.inner_text("body")
         check("Security", "Fake .png (text bytes) rejected, scan disabled",
-              "JPG, JPEG, atau PNG" in page_txt and pg.get_by_role("button", name="Scan Medicine").is_disabled())
+              "Only JPG, JPEG or PNG files are accepted" in page_txt and pg.get_by_role("button", name="Scan Medicine").is_disabled())
         shot(pg, "03_scan_invalid_fake_png")
         goto(pg, base)
         nav_click(pg, "scan")
@@ -259,7 +259,7 @@ def run(base: str, headless: bool) -> None:
             pg.get_by_role("button", name="Scan Medicine").click()
             pg.wait_for_timeout(6000)
         body = pg.inner_text("body")
-        check("Security", "Decompression bomb rejected in UI", "Dimensi gambar terlalu besar" in body or "too large" in body.lower() or "rejected" in body.lower(), "")
+        check("Security", "Decompression bomb rejected in UI", "dimensions are too large" in body or "too large" in body.lower() or "rejected" in body.lower(), "")
         shot(pg, "05_scan_bomb")
 
         # ---------------- Scan: valid, OCR
@@ -273,7 +273,9 @@ def run(base: str, headless: bool) -> None:
         check("Functional", "Strength 500 mg extracted", "500 mg" in body)
         check("Functional", "Expiry 03/2027 parsed", "Mar 2027" in body or "31 Mar 2027" in body)
         check("Functional", "Batch AB1234 extracted", "AB1234" in body)
-        check("Functional", "BPOM shown as pending, never verified", "DBL1234567890A1" in body and "Pending" in body and " Verified" not in body.replace("Unverified", ""))
+        check("Functional", "Unknown BPOM number flagged as not found, never verified",
+              "DBL1234567890A1" in body and "Not found in the BPOM register snapshot" in body
+              and " Verified" not in body.replace("Unverified", ""))
         check("Functional", "Unverified notice shown", "NOT been verified" in body or "have NOT been verified" in body)
         check("Performance", "Scan latency (s)", el < 60, f"{el:.1f}s")
         shot(pg, "06_results_valid")
@@ -288,7 +290,7 @@ def run(base: str, headless: bool) -> None:
         t = time.time()
         do_scan(pg, files["label_rot90.png"])
         body = pg.inner_text("body")
-        check("Functional", "Rotated label recovered (auto-rotate)", "500 mg" in body and "diputar" in body, f"{time.time() - t:.1f}s")
+        check("Functional", "Rotated label recovered (auto-rotate)", "500 mg" in body and "rotated" in body, f"{time.time() - t:.1f}s")
         shot(pg, "07_results_rotated")
 
         # ---------------- Package detector on a real held-out photo (local dataset copy; skipped if absent)
@@ -308,7 +310,7 @@ def run(base: str, headless: bool) -> None:
         log("Scanning a blank image")
         do_scan(pg, files["blank.png"])
         body = pg.inner_text("body")
-        check("Functional", "Blank image: warning, no fabricated fields", "Teks tidak terbaca" in body and "500 mg" not in body)
+        check("Functional", "Blank image: warning, no fabricated fields", "No text could be read" in body and "500 mg" not in body)
         shot(pg, "08_results_blank")
 
         # ---------------- Database

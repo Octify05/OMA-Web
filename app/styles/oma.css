@@ -85,6 +85,8 @@ h2.oma-h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem) !important; letter-spacing: 
 .pill.review { background: #FFE2D2; color: #8A3410; border-color: #F5B796; }
 .pill.none { background: rgba(255, 255, 255, .85); color: #2B4560; border-color: rgba(255, 255, 255, .5); }
 .pill.pending { background: #E2E8FF; color: #26358F; border-color: #B7C3F5; }
+.pill.soon { background: #FFD3A6; color: #6B2C00; border-color: #F2A65A; }
+.pill.alert { background: #FFD9D9; color: #8A1010; border-color: #F29B9B; }
 .field-row { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; padding: .85rem 0; border-bottom: 1px solid rgba(255, 255, 255, .15); flex-wrap: wrap; }
 .field-row:last-child { border-bottom: 0; }
 .field-label { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-faint); }

@@ -38,6 +38,11 @@ class ScanReport:
     detector_ran: bool = False
     name_in_text: bool = False  # the detected brand word also appears in the OCR text
     name_source: str = ""  # "detector" | "label_text" (known brand in OCR text) | "largest_text" | ""
+    # Registration number read from the label, looked up exactly in the BPOM register snapshot:
+    # "found" | "not_found" | "unchecked" (number read, data unavailable) | "" (no number read).
+    # "found" means the number is in a third-party snapshot; it never proves the pack is genuine.
+    nie_lookup: str = ""
+    nie_match: drug_search.DrugSummary | None = None
 
 
 def _detect_package(image_bytes: bytes, rep: ScanReport) -> None:
@@ -50,7 +55,7 @@ def _detect_package(image_bytes: bytes, rep: ScanReport) -> None:
         return
     except Exception:
         logging.getLogger("oma.scan").exception("Package detector failed")
-        rep.notes.append("Pengenalan kemasan gagal; nama obat tidak dapat dikenali dari gambar.")
+        rep.notes.append("Package recognition failed; the medicine name could not be recognised from the image.")
         return
     if not rep.detections:
         return
@@ -61,7 +66,7 @@ def _detect_package(image_bytes: bytes, rep: ScanReport) -> None:
     rep.name_in_text = brand_word in normalize_text(rep.parsed.raw_text).split()
     others = sorted({d.name for d in rep.detections[1:]} - {top.name})
     if others:
-        rep.notes.append("Lebih dari satu kemasan dikenali: " + ", ".join([top.name, *others]) + ". Periksa nama yang benar.")
+        rep.notes.append("More than one package recognised: " + ", ".join([top.name, *others]) + ". Check which name is right.")
 
 
 def _name_from_text(rep: ScanReport) -> None:
@@ -88,8 +93,10 @@ def _bpom_candidates(data: MedicineData, rep: ScanReport, tokens: list[str]) -> 
     nie = normalize_nie(rep.parsed.fields.bpom_number)
     if nie:
         p = data.product(nie)
+        rep.nie_lookup = "found" if p else "not_found"
         if p:
-            found.append(drug_search.from_product(p, data.source))
+            rep.nie_match = drug_search.from_product(p, data.source)
+            found.append(rep.nie_match)
     if rep.detections:
         found += [drug_search.from_product(p, data.source) for p in data.yolo_candidates(rep.detections[0].label)]
     found += drug_search.find_exact_names(data, tokens)
@@ -110,7 +117,9 @@ def run_scan(image_bytes: bytes, max_bytes: int, engine: Engine | None = None,
     if not rep.name_source:
         _name_from_text(rep)
     name = rep.parsed.fields.brand_name
-    if engine is not None and (lines or name):
+    if normalize_nie(rep.parsed.fields.bpom_number):
+        rep.nie_lookup = "unchecked"  # becomes found / not_found once the BPOM snapshot is searched
+    if engine is not None and (lines or name or rep.nie_lookup):
         tokens = _WORD.findall(parsed.raw_text)
         if name:
             tokens += [name, name.split()[0]]
@@ -120,6 +129,6 @@ def run_scan(image_bytes: bytes, max_bytes: int, engine: Engine | None = None,
             else:
                 rep.candidates = drug_search.find_exact_names(engine, tokens)
         except Exception:  # DB down must not break the scan result
-            rep.notes.append("Basis data obat tidak dapat dihubungi; pencocokan dilewati.")
+            rep.notes.append("The medicine database could not be reached; matching was skipped.")
     rep.elapsed_s = time.time() - t0
     return rep
