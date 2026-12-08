@@ -18,6 +18,7 @@ data/oma/*.zip
 data/oma/*.sqlite
 data/oma/*.jsonl
 data/oma/*.csv
+data/oma/*.txt
 data/oma/official/
 data/oma/rebuilt/
 models/baseline/
