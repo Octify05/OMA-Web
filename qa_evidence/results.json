@@ -105,7 +105,7 @@
     "category": "Functional",
     "name": "Valid label scanned, results page shown",
     "passed": true,
-    "detail": "14.9s"
+    "detail": "15.1s"
   },
   {
     "category": "Functional",
@@ -141,7 +141,7 @@
     "category": "Performance",
     "name": "Scan latency (s)",
     "passed": true,
-    "detail": "14.9s"
+    "detail": "15.1s"
   },
   {
     "category": "Functional",
@@ -171,7 +171,7 @@
     "category": "Functional",
     "name": "Package photo: name recognised as Paramex, marked Unverified",
     "passed": true,
-    "detail": "58.2s"
+    "detail": "63.0s"
   },
   {
     "category": "Functional",
