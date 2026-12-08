@@ -37,7 +37,7 @@ def test_low_confidence_lines_dropped_and_text_parsed(monkeypatch):
 
 def test_low_average_confidence_warns(monkeypatch):
     _patch(monkeypatch, [(None, "Alphacetin 500 mg", 0.35), (None, "tablet", 0.4)])
-    assert any("OCR rendah" in w for w in scan_label(PNG, 1000).warnings)
+    assert any("Low OCR confidence" in w for w in scan_label(PNG, 1000).warnings)
 
 
 def test_opencv_preprocess_real_image():
@@ -82,7 +82,7 @@ def test_auto_rotate_picks_best_orientation(monkeypatch):
     monkeypatch.setattr(ocr_service, "preprocess", lambda b: np.zeros((10, 10), np.uint8))
     monkeypatch.setattr(ocr_service, "_read_gray", fake_read)
     parsed, lines, rot = ocr_service.scan_with_details(PNG, 1000)
-    assert rot == 180 and parsed.fields.strength == "500 mg" and any("diputar" in w for w in parsed.warnings)
+    assert rot == 180 and parsed.fields.strength == "500 mg" and any("rotated" in w for w in parsed.warnings)
 
 
 def test_no_rotation_when_upright_read_is_useful(monkeypatch):

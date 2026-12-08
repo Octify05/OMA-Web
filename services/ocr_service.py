@@ -35,11 +35,11 @@ def _check_dimensions(image_bytes: bytes) -> None:
         with Image.open(io.BytesIO(image_bytes)) as im:
             w, h = im.size
     except Image.DecompressionBombError as e:
-        raise InvalidUploadError("Dimensi gambar terlalu besar.") from e
+        raise InvalidUploadError("The image dimensions are too large.") from e
     except Exception as e:
-        raise OMAError("Gambar tidak dapat dibaca.") from e
+        raise OMAError("The image could not be read.") from e
     if w * h > MAX_PIXELS:
-        raise InvalidUploadError("Dimensi gambar terlalu besar.")
+        raise InvalidUploadError("The image dimensions are too large.")
 
 
 def preprocess(image_bytes: bytes, max_side: int = 2000, max_upscale: float = 3.0):
@@ -49,11 +49,11 @@ def preprocess(image_bytes: bytes, max_side: int = 2000, max_upscale: float = 3.
         import cv2
         import numpy as np
     except ImportError as e:  # pragma: no cover
-        raise OcrUnavailableError("Install opencv-python-headless untuk OCR.") from e
+        raise OcrUnavailableError("Install opencv-python-headless for OCR.") from e
     _check_dimensions(image_bytes)
     img = cv2.imdecode(np.frombuffer(image_bytes, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
-        raise OMAError("Gambar tidak dapat dibaca.")
+        raise OMAError("The image could not be read.")
     h, w = img.shape[:2]
     scale = max_side / max(h, w)
     if scale < 1:
@@ -75,7 +75,7 @@ def _get_reader(langs: tuple[str, ...] = ("id", "en")):
         try:
             import easyocr
         except ImportError as e:  # pragma: no cover
-            raise OcrUnavailableError("Install easyocr untuk OCR.") from e
+            raise OcrUnavailableError("Install easyocr for OCR.") from e
         _reader = easyocr.Reader(list(langs), gpu=False, verbose=False)  # verbose=False: progress bar crashes cp1252 consoles
     return _reader
 
@@ -179,11 +179,11 @@ def scan_with_details(image_bytes: bytes, max_bytes: int, auto_rotate: bool = Tr
                 best = (q, cand, cp, deg)
         _, lines, parsed, rotation = best
     if lines and avg(lines) < 0.5:
-        parsed.warnings.append("Keyakinan OCR rendah. Periksa dan koreksi hasil secara manual.")
+        parsed.warnings.append("Low OCR confidence. Check and correct the results manually.")
     if rotation:
-        parsed.warnings.append(f"Gambar diputar {rotation}° secara otomatis untuk membaca teks.")
+        parsed.warnings.append(f"The image was rotated {rotation}° automatically to read the text.")
     if not _useful(parsed) and parsed.raw_text:
-        parsed.warnings.append("Tidak ada kekuatan, tanggal, atau nomor registrasi yang dapat dipastikan. Coba foto lebih jelas/tegak.")
+        parsed.warnings.append("No strength, date or registration number could be confirmed. Try a sharper, upright photo.")
     return parsed, lines, rotation
 
 

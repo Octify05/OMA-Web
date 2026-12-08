@@ -14,13 +14,13 @@ _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 def validate_image_bytes(data: bytes, max_bytes: int) -> str:
     """Validate by size and magic bytes (not filename). Returns 'jpeg' or 'png'."""
     if not data:
-        raise InvalidUploadError("File kosong.")
+        raise InvalidUploadError("The file is empty.")
     if len(data) > max_bytes:
-        raise InvalidUploadError("Ukuran file terlalu besar.")
+        raise InvalidUploadError("The file is too large.")
     for magic, kind in _MAGIC.items():
         if data.startswith(magic):
             return kind
-    raise InvalidUploadError("Hanya file JPG, JPEG, atau PNG yang diterima.")
+    raise InvalidUploadError("Only JPG, JPEG or PNG files are accepted.")
 
 
 def sanitize_text(text: str, max_len: int = 500) -> str:

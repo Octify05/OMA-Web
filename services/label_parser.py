@@ -133,7 +133,7 @@ def parse_label_text(raw: str) -> ParsedLabel:
     parsed = ParsedLabel(fields=fields, expiry_text=extract_expiry_text(text),
                          batch=batch.group(1).upper() if batch else "", raw_text=text, ingredients=ingredients)
     if len(strengths) > 1 and not ingredients:
-        parsed.warnings.append("Beberapa kekuatan terdeteksi: " + ", ".join(strengths) + ". Pilih yang benar.")
+        parsed.warnings.append("Several strengths found: " + ", ".join(strengths) + ". Choose the right one.")
     if not text:
-        parsed.warnings.append("Teks tidak terbaca. Coba foto yang lebih jelas atau isi manual.")
+        parsed.warnings.append("No text could be read. Try a sharper photo or fill it in manually.")
     return parsed

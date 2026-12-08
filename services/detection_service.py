@@ -83,11 +83,11 @@ def _get_model():
     global _model
     if _model is None:
         if not MODEL_PATH.is_file():
-            raise DetectorUnavailableError("Model pengenal kemasan belum tersedia (models/medicine_detector.pt).")
+            raise DetectorUnavailableError("The package recognition model is not available (models/medicine_detector.pt).")
         try:
             from ultralytics import YOLO
         except ImportError as e:
-            raise DetectorUnavailableError("Install ultralytics untuk pengenalan kemasan.") from e
+            raise DetectorUnavailableError("Install ultralytics for package recognition.") from e
         _model = YOLO(str(MODEL_PATH))
     return _model
 
@@ -97,7 +97,7 @@ def _decode(image_bytes: bytes):
     import numpy as np
     img = cv2.imdecode(np.frombuffer(image_bytes, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
-        raise OMAError("Gambar tidak dapat dibaca.")
+        raise OMAError("The image could not be read.")
     return img
 
 
