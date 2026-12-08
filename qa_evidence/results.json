@@ -3,7 +3,7 @@
     "category": "Performance",
     "name": "Home loads (s)",
     "passed": true,
-    "detail": "5.0s"
+    "detail": "2.3s"
   },
   {
     "category": "UI/UX",
@@ -105,7 +105,7 @@
     "category": "Functional",
     "name": "Valid label scanned, results page shown",
     "passed": true,
-    "detail": "15.1s"
+    "detail": "48.2s"
   },
   {
     "category": "Functional",
@@ -141,7 +141,7 @@
     "category": "Performance",
     "name": "Scan latency (s)",
     "passed": true,
-    "detail": "15.1s"
+    "detail": "48.2s"
   },
   {
     "category": "Functional",
@@ -165,13 +165,13 @@
     "category": "Functional",
     "name": "Rotated label recovered (auto-rotate)",
     "passed": true,
-    "detail": "33.5s"
+    "detail": "36.2s"
   },
   {
     "category": "Functional",
     "name": "Package photo: name recognised as Paramex, marked Unverified",
     "passed": true,
-    "detail": "63.0s"
+    "detail": "56.7s"
   },
   {
     "category": "Functional",

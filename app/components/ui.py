@@ -65,7 +65,7 @@ def step_card(n: int, title: str, body: str) -> str:
 
 
 def field_row(label: str, value: str, status: str, note: str = "") -> str:
-    shown = esc(value) if value else '<span class="oma-muted">&mdash;</span>'
+    shown = esc(value) if value else '<span class="oma-muted">Not read</span>'
     extra = f'<div class="oma-muted">{esc(note)}</div>' if note else ""
     return (f'<div class="field-row"><div><div class="field-label">{esc(label)}</div>'
             f'<div class="field-value">{shown}</div>{extra}</div><div>{pill(status)}</div></div>')
