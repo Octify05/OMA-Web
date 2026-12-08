@@ -112,6 +112,61 @@ def nie_check(lookup: str, match, dated: str) -> tuple[str, str]:
     return "none", "No registration number was found in the label text."
 
 
+def scan_summary(expiry_status: str, expiry_date, nie_lookup: str, nie_match, n_matches: int):
+    """(level, line, actions) for the top of the results page. level: 'alert' | 'warn' | 'plain'.
+    The line states facts only (expiry, registration number, matches); actions say what to do next.
+    Plain text: callers escape it."""
+    level, parts, actions = "plain", [], []
+    d = expiry_date.strftime("%d %b %Y") if expiry_date else ""
+    if expiry_status == "expired":
+        level = "alert"
+        parts.append(f"Expired on {d}")
+        actions.append("The expiry date on the label has passed. Do not use this medicine; "
+                       "ask a pharmacist how to dispose of it.")
+    elif expiry_status == "expiring_soon":
+        level = "warn"
+        parts.append(f"Expires soon, on {d}")
+        actions.append("It expires soon. Check the date on the package before using it.")
+    elif expiry_status == "valid":
+        parts.append(f"Expires on {d}")
+    else:
+        parts.append("Expiry date not read")
+    if nie_lookup == "found":
+        reg_expired = getattr(nie_match, "reg_status", "") == "expired"
+        parts.append("registration number found in BPOM snapshot" + (", registration expired" if reg_expired else ""))
+        if reg_expired:
+            level = "alert"
+            actions.append("Its BPOM registration had expired according to the snapshot. "
+                           "Check cekbpom.pom.go.id before buying or using it.")
+    elif nie_lookup == "not_found":
+        level = "alert"
+        parts.append("registration number not in BPOM snapshot")
+        actions.append("The registration number may be misread, or the product may not be registered. "
+                       "Check it at cekbpom.pom.go.id before buying or using it.")
+    elif nie_lookup:
+        parts.append("registration number not checked")
+    else:
+        parts.append("no registration number read")
+    parts.append(f"{n_matches} possible match{'' if n_matches == 1 else 'es'}" if n_matches else "no possible matches")
+    if not actions:
+        actions.append("Check each detail below against the package.")
+    return level, " · ".join(parts), actions
+
+
+def summary_card(level: str, line: str, actions: list[str]) -> str:
+    """The results page's focal point: one line of facts and what to do next (escaped here)."""
+    items = "".join(f"<li>{esc(a)}</li>" for a in actions)
+    return (f'<section class="r-summary {esc(level)}" aria-label="Summary of the scan">'
+            f'<div class="oma-eyebrow">At a glance</div><p class="r-line">{esc(line)}</p>'
+            f'<ul class="r-actions">{items}</ul></section>')
+
+
+def stat_row(label: str, value: str, note: str = "") -> str:
+    """A small label / value line for the 'How OMA read this photo' card (escaped here)."""
+    extra = f'<p class="oma-muted r-stat-note">{esc(note)}</p>' if note else ""
+    return f'<div class="r-stat"><span>{esc(label)}</span><b>{esc(value)}</b></div>{extra}'
+
+
 def notice(text: str, info: bool = False) -> None:
     html(f'<div class="notice{" info" if info else ""}">{esc(text)}</div>')
 

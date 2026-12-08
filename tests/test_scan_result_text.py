@@ -129,3 +129,48 @@ def test_scan_without_data_marks_the_number_unchecked(monkeypatch):
                         lambda b, m: (parse_label_text("TESTOL\nReg. DBL0000000001A1"), [], 0))
     monkeypatch.setattr(scan_pipeline.detection_service, "detect", lambda b: [])
     assert scan_pipeline.run_scan(b"img", 10, engine=None, today=TODAY).nie_lookup == "unchecked"
+
+
+# ---- 7. summary line at the top
+def test_summary_line_for_an_expired_pack_with_an_unknown_number():
+    level, line, actions = ui.scan_summary("expired", date(2025, 3, 31), "not_found", None, 3)
+    assert level == "alert"
+    assert line == "Expired on 31 Mar 2025 · registration number not in BPOM snapshot · 3 possible matches"
+    assert actions[0].startswith("The expiry date on the label has passed. Do not use this medicine")
+    assert "cekbpom.pom.go.id" in actions[1]
+
+
+def test_summary_line_flags_an_expired_registration_and_expiring_soon():
+    level, line, actions = ui.scan_summary("expiring_soon", date(2027, 1, 31), "found",
+                                           _row(reg_status="expired", reg_until="2024-05-01"), 1)
+    assert level == "alert"  # the registration problem outranks "expires soon"
+    assert line == ("Expires soon, on 31 Jan 2027 · registration number found in BPOM snapshot, registration expired"
+                    " · 1 possible match")
+    assert len(actions) == 2
+
+
+def test_summary_line_with_nothing_wrong_makes_no_safety_claim():
+    level, line, actions = ui.scan_summary("valid", date(2027, 3, 31), "found",
+                                           _row(reg_status="valid", reg_until="2031-02-23"), 0)
+    assert level == "plain"
+    assert line == "Expires on 31 Mar 2027 · registration number found in BPOM snapshot · no possible matches"
+    assert actions == ["Check each detail below against the package."]
+    assert not any(w in (line + " ".join(actions)).lower() for w in ("safe", "genuine", "verified", "official"))
+
+
+def test_summary_line_when_nothing_could_be_read():
+    level, line, _ = ui.scan_summary("unknown", None, "", None, 0)
+    assert (level, line) == ("plain", "Expiry date not read · no registration number read · no possible matches")
+    assert ui.scan_summary("unknown", None, "unchecked", None, 0)[1].startswith(
+        "Expiry date not read · registration number not checked")
+
+
+def test_summary_card_is_escaped():
+    out = ui.summary_card("alert", "<b>x</b>", ["<img src=x onerror=alert(1)>"])
+    assert "<b>x" not in out and "<img" not in out and 'class="r-summary alert"' in out
+
+
+# ---- 8. text readability is secondary and explained
+def test_stat_row_is_small_text_not_a_big_number():
+    out = ui.stat_row("Text readability", "85%", "not whether the medicine is right")
+    assert 'class="r-stat"' in out and "g-big" not in out and "not whether the medicine is right" in out

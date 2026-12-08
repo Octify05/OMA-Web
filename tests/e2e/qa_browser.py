@@ -301,7 +301,8 @@ def run(base: str, headless: bool) -> None:
             body = pg.inner_text("body")
             check("Functional", "Package photo: name recognised as Paramex, marked Unverified",
                   "Paramex" in body and "Recognised from the package design" in body
-                  and "package recognition" in body.lower(),  # eyebrow is uppercased by CSS
+                  and "Package look-alike" in body and "not proof of identity" in body
+                  and "Unverified" in body,
                   f"{time.time() - t:.1f}s")
             shot(pg, "07b_results_package_detected")
         else:

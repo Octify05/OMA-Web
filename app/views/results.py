@@ -15,74 +15,84 @@ if rep is None:
     st.stop()
 
 p, f = rep.parsed, rep.parsed.fields
+expiry = ExpiryStatus(rep.expiry.status).value
+# Reports made before the lookup existed have no nie_lookup: a number they read counts as not checked.
+nie_lookup = getattr(rep, "nie_lookup", "unchecked" if f.bpom_number else "")
+nie_match = getattr(rep, "nie_match", None)
+
+# 1. At a glance: the facts that decide what to do, first.
+ui.html(ui.summary_card(*ui.scan_summary(expiry, rep.expiry.expiry_date, nie_lookup, nie_match, len(rep.candidates))))
 ui.notice("These details were read automatically from a photo and have NOT been verified. Check each one against the "
           "package itself. Do not rely on them for any health decision.")
 st.write("")
 
-left, right = st.columns([1.25, 1], gap="large")
+# 2. Details: safety checks (expiry, registration) above what the label says the product is.
+nie_status, nie_note = ui.nie_check(nie_lookup, nie_match, backend.snapshot_dated())
+exp_value = rep.expiry.expiry_date.strftime("%d %b %Y") if rep.expiry.expiry_date else ""
+dets = getattr(rep, "detections", [])  # reports made before the detector existed have no such field
+source = getattr(rep, "name_source", "detector" if dets else "")
+if source == "detector":
+    name_row = ui.field_row(
+        "Medicine name", f.brand_name, "unverified",
+        f"Recognised from the package design ({dets[0].confidence * 100:.0f}% confidence)."
+        + (" The name also appears in the label text." if rep.name_in_text else "")
+        + " The model knows 14 Indonesian packages only.")
+elif source == "label_text":
+    name_row = ui.field_row("Medicine name", f.brand_name, "unverified",
+                            "Read from the label text: it matches a brand OMA knows. The exact product "
+                            "variant was not identified. Check the package.")
+elif source == "largest_text":
+    name_row = ui.field_row("Medicine name", f.brand_name, "review",
+                            "Largest text on the label, which is usually the product name. OMA could not "
+                            "confirm it. Check the package.")
+elif getattr(rep, "detector_ran", False):
+    name_row = ui.field_row("Medicine name", "", "none", "Package not recognised, and no product name was found "
+                            "in the label text. See possible matches below.")
+else:
+    name_row = ui.field_row("Medicine name", "", "none", "Package recognition is unavailable. See possible matches.")
+ings = getattr(p, "ingredients", [])
+if ings:
+    ing_row = ui.field_row("Active ingredient", "; ".join(f"{n} {s}" for n, s in ings), "unverified",
+                           "Read from the composition lines of the label, as printed.")
+else:
+    ing_row = ui.field_row("Active ingredient", "", "none", "No composition line (ingredient with its strength) "
+                           "was found in the label text.")
+
+left, right = st.columns([1.6, 1], gap="large")
 with left:
-    exp_status = ui.EXPIRY_STATUS[ExpiryStatus(rep.expiry.status).value]
-    # Reports made before the lookup existed have no nie_lookup: a number they read counts as not checked.
-    nie_status, nie_note = ui.nie_check(getattr(rep, "nie_lookup", "unchecked" if f.bpom_number else ""),
-                                        getattr(rep, "nie_match", None), backend.snapshot_dated())
-    exp_value = rep.expiry.expiry_date.strftime("%d %b %Y") if rep.expiry.expiry_date else ""
-    dets = getattr(rep, "detections", [])  # reports made before the detector existed have no such field
-    source = getattr(rep, "name_source", "detector" if dets else "")
-    if source == "detector":
-        name_row = ui.field_row(
-            "Medicine name", f.brand_name, "unverified",
-            f"Recognised from the package design ({dets[0].confidence * 100:.0f}% confidence)."
-            + (" The name also appears in the label text." if rep.name_in_text else "")
-            + " The model knows 14 Indonesian packages only.")
-    elif source == "label_text":
-        name_row = ui.field_row("Medicine name", f.brand_name, "unverified",
-                                "Read from the label text: it matches a brand OMA knows. The exact product "
-                                "variant was not identified. Check the package.")
-    elif source == "largest_text":
-        name_row = ui.field_row("Medicine name", f.brand_name, "review",
-                                "Largest text on the label, which is usually the product name. OMA could not "
-                                "confirm it. Check the package.")
-    elif getattr(rep, "detector_ran", False):
-        name_row = ui.field_row("Medicine name", "", "none", "Package not recognised, and no product name was found "
-                                "in the label text. See possible matches below.")
-    else:
-        name_row = ui.field_row("Medicine name", "", "none", "Package recognition is unavailable. See possible matches.")
-    ings = getattr(p, "ingredients", [])
-    if ings:
-        ing_row = ui.field_row("Active ingredient", "; ".join(f"{n} {s}" for n, s in ings), "unverified",
-                               "Read from the composition lines of the label, as printed.")
-    else:
-        ing_row = ui.field_row("Active ingredient", "", "none", "No composition line (ingredient with its strength) "
-                               "was found in the label text.")
-    rows = [
-        name_row,
-        ing_row,
-        ui.field_row("Strength", f.strength, "unverified" if f.strength else "none",
-                     "One per active ingredient, in the same order." if len(ings) > 1 else ""),
-        ui.field_row("Dosage form", f.dosage_form, "unverified" if f.dosage_form else "none"),
-        ui.field_row("BPOM registration number", f.bpom_number, nie_status, nie_note),
-        ui.field_row("Expiry date", exp_value, exp_status,
-                     rep.expiry.message + (" (compared with this server's date)" if rep.expiry.expiry_date else "")),
-        ui.field_row("Batch", p.batch, "unverified" if p.batch else "none"),
-    ]
-    ui.html('<div class="g-card strong">' + "".join(rows) + "</div>")
+    ui.html('<section class="r-card" aria-label="Safety checks"><div class="oma-eyebrow">Safety checks</div>'
+            + ui.field_row("Expiry date", exp_value, ui.EXPIRY_STATUS[expiry],
+                           rep.expiry.message + (" (compared with this server's date)" if rep.expiry.expiry_date else ""))
+            + ui.field_row("BPOM registration number", f.bpom_number, nie_status, nie_note)
+            + "</section>")
+    ui.html('<section class="r-card" aria-label="Product details"><div class="oma-eyebrow">From the label</div>'
+            + name_row + ing_row
+            + ui.field_row("Strength", f.strength, "unverified" if f.strength else "none",
+                           "One per active ingredient, in the same order." if len(ings) > 1 else "")
+            + ui.field_row("Dosage form", f.dosage_form, "unverified" if f.dosage_form else "none")
+            + ui.field_row("Batch", p.batch, "unverified" if p.batch else "none")
+            + "</section>")
 
 with right:
-    conf = f"{rep.avg_confidence * 100:.0f}%" if rep.avg_confidence is not None else "n/a"
-    ui.html(f'<div class="g-card"><div class="oma-eyebrow">OCR confidence</div><div class="g-big">{esc(conf)}</div>'
-            f'<p>Average over {len(rep.lines)} text lines &middot; {rep.elapsed_s:.1f}s'
-            f'{f" &middot; rotated {rep.rotation}&deg;" if rep.rotation else ""}</p></div>')
-    st.write("")
+    # 3. How the photo was read: small, secondary. Text readability is about the photo, not the medicine.
+    read = f"{rep.avg_confidence * 100:.0f}%" if rep.avg_confidence is not None else "n/a"
+    stats = ui.stat_row("Text readability", read,
+                        f"Average OCR confidence over {len(rep.lines)} text lines. It shows how clearly the text "
+                        "could be read, not whether the medicine is right.")
     if dets:
-        ui.html(f'<div class="g-card"><div class="oma-eyebrow">Package recognition</div>'
-                f'<div class="g-big">{dets[0].confidence * 100:.0f}%</div>'
-                f'<p>{esc(", ".join(f"{d.name} {d.confidence * 100:.0f}%" for d in dets))} &middot; '
-                'a look-alike match, not proof of identity</p></div>')
-        st.write("")
-    for w in p.warnings + rep.notes:
-        ui.notice(w, info=True)
-        st.write("")
+        stats += ui.stat_row("Package look-alike", f"{dets[0].name} {dets[0].confidence * 100:.0f}%",
+                             ("Also: " + ", ".join(f"{d.name} {d.confidence * 100:.0f}%" for d in dets[1:]) + ". "
+                              if len(dets) > 1 else "")
+                             + "Recognised from the package design. A look-alike match, not proof of identity.")
+    stats += ui.stat_row("Time taken", f"{rep.elapsed_s:.1f} s")
+    if rep.rotation:
+        stats += ui.stat_row("Photo rotated", f"{rep.rotation}°")
+    notes = p.warnings + rep.notes
+    notes_html = ('<ul class="r-notes">' + "".join(f"<li>{esc(w)}</li>" for w in notes) + "</ul>") if notes else ""
+    ui.html(f'<section class="r-card" aria-label="How OMA read this photo">'
+            f'<div class="oma-eyebrow">How OMA read this photo</div>{stats}{notes_html}</section>')
 
+# 4. Possible matches.
 ui.html('<h2 class="oma-h2">Possible matches in the reference database</h2>')
 if rep.candidates:
     ui.notice("These records match the registration number, the recognised package or a name read from the label. "
@@ -92,7 +102,8 @@ if rep.candidates:
     for c in rep.candidates:
         a, b = st.columns([4, 1])
         with a:
-            ui.html(f'<div class="g-card"><h4>{esc(c.name)} {ui.pill("review")}</h4>'
+            tag = "reg_expired" if getattr(c, "reg_status", "") == "expired" else "review"
+            ui.html(f'<div class="g-card"><h4>{esc(c.name)} {ui.pill(tag)}</h4>'
                     f'<p>{ui.registration_meta(c)}</p></div>')
         with b:
             if st.button("View record", key=f"view_{c.id}"):
