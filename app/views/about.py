@@ -1,6 +1,6 @@
 import streamlit as st
 
-from app.components import ui
+from app.components import backend, ui
 
 ui.html('<div style="height:1rem"></div><div class="oma-eyebrow">About OMA</div>'
         '<h1 class="oma-h1" style="font-size:clamp(2rem,4vw,3rem)">Medicine information, <b>with its limits shown</b></h1>')
@@ -22,6 +22,14 @@ with c:
 with d:
     ui.html(ui.card("Parsing", "Simple, transparent rules look for a strength such as 500 mg, an expiry date, a batch "
                     "number and a BPOM-style registration number. Anything not found is left empty, never guessed.", "⚙"))
+st.write("")
+ui.html(ui.card("Package recognition (AI model)", "A YOLO26 object detector, trained by the OMA project on a public "
+                "photo dataset (\"Medicine Detection\" v10 by innovisionaries-team on Roboflow Universe, CC BY 4.0), "
+                "recognises 14 Indonesian over-the-counter "
+                "packages from their design: Bodrex, Bodrexin, Decolgen, Intunal F, Inza, Neo Rheumacyl, Oskadon, "
+                "Oskadon SP, Panadol Extra, Panadol Paracetamol, Panadol Cold & Flu, Paramex, Procold and Ultraflu. "
+                "Only matches with at least 50% confidence are shown. Any other medicine is not recognised, or may be "
+                "given a look-alike name, so the name is always marked Unverified.", "◎"))
 
 ui.html('<h2 class="oma-h2">Information verification</h2>')
 e, f = st.columns(2, gap="medium")
@@ -36,8 +44,9 @@ with f:
 ui.html('<h2 class="oma-h2">Limitations and transparency</h2>')
 g, h = st.columns(2, gap="medium")
 with g:
-    ui.html(ui.card("Reference data", "The medicine database holds third-party consumer drug monographs, mostly "
-                    "US-oriented, partly machine-translated. It is not an official Indonesian label source.", "i"))
+    ui.html(ui.card("Reference data", "The medicine database holds a third-party copy of a BPOM product register "
+                    f"snapshot {backend.snapshot_dated()}. It may be out of date. "
+                    "Explanations are drafts awaiting pharmacist review.", "i"))
 with h:
     ui.html(ui.card("Not medical advice", "OMA does not diagnose, personalise doses or confirm that a product is "
                     "genuine. Not yet available: AI explanations, text-to-speech and official registry lookup. "

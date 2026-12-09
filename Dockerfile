@@ -12,6 +12,8 @@ WORKDIR /app
 RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+# Package detector runtime. --no-deps keeps opencv-python out (it clashes with opencv-python-headless).
+RUN pip install --no-cache-dir --no-deps ultralytics==8.4.230
 
 USER oma
 # Download the OCR models at build time so the first scan does not wait for them.

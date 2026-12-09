@@ -3,7 +3,7 @@
     "category": "Performance",
     "name": "Home loads (s)",
     "passed": true,
-    "detail": "2.1s"
+    "detail": "2.3s"
   },
   {
     "category": "UI/UX",
@@ -105,7 +105,7 @@
     "category": "Functional",
     "name": "Valid label scanned, results page shown",
     "passed": true,
-    "detail": "16.4s"
+    "detail": "48.2s"
   },
   {
     "category": "Functional",
@@ -127,7 +127,7 @@
   },
   {
     "category": "Functional",
-    "name": "BPOM shown as pending, never verified",
+    "name": "Unknown BPOM number flagged as not found, never verified",
     "passed": true,
     "detail": ""
   },
@@ -141,7 +141,7 @@
     "category": "Performance",
     "name": "Scan latency (s)",
     "passed": true,
-    "detail": "16.4s"
+    "detail": "48.2s"
   },
   {
     "category": "Functional",
@@ -157,9 +157,21 @@
   },
   {
     "category": "Functional",
+    "name": "Text-only label: no package name invented",
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "category": "Functional",
     "name": "Rotated label recovered (auto-rotate)",
     "passed": true,
-    "detail": "38.1s"
+    "detail": "36.2s"
+  },
+  {
+    "category": "Functional",
+    "name": "Package photo: name recognised as Paramex, marked Unverified",
+    "passed": true,
+    "detail": "56.7s"
   },
   {
     "category": "Functional",
@@ -199,7 +211,7 @@
   },
   {
     "category": "Functional",
-    "name": "Dosage labelled as quoted from source",
+    "name": "Dosage labelled as not provided",
     "passed": true,
     "detail": ""
   },

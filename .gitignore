@@ -3,8 +3,22 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+.venv-train/
+# Detector training: dataset copy, Ultralytics run folders, downloaded base weights
+data/datasets/
+runs/
+yolo26*.pt
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !data/samples/.gitkeep
+# OMA-datasets package (large; copied locally, never committed)
+data/oma/*.zip
+data/oma/*.sqlite
+data/oma/*.jsonl
+data/oma/*.csv
+data/oma/*.txt
+data/oma/official/
+data/oma/rebuilt/
+models/baseline/

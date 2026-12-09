@@ -1,6 +1,9 @@
-"""Read-only access to the Pharmasis drug corpus (masterdata.drugs).
+"""Read-only medicine lookups used by the UI.
 
-Everything returned is third-party, UNVERIFIED consumer content. Callers (UI) must label it so and must
+Two sources, same functions and return types:
+- MedicineData (services/medicine_data.py): the OMA master database, keyed by BPOM NIE. Used by the app.
+- a SQLAlchemy Engine: the legacy Pharmasis corpus (masterdata.drugs), kept for its tests and tooling.
+Everything returned is third-party, UNVERIFIED content. Callers (UI) must label it so and must
 escape text before rendering. Only SELECTs with bound parameters are issued.
 """
 from __future__ import annotations
@@ -10,6 +13,8 @@ from dataclasses import dataclass
 
 from sqlalchemy import bindparam, create_engine, text
 from sqlalchemy.engine import Engine
+
+from services.medicine_data import STATUS_LABEL, MedicineData, ProductSummary
 
 TABLE = "masterdata.drugs"
 SECTIONS = ("uses", "warnings", "before_taking", "dosage", "side_effects", "interactions")
@@ -24,6 +29,13 @@ class DrugSummary:
     drug_class: str
     source: str
     url: str
+    nie: str = ""    # BPOM registration number (MedicineData only)
+    maker: str = ""  # registrant / manufacturer (MedicineData only)
+    reg_status: str = ""  # registration: valid / expired / unknown, worked out at query time; '' = not known (legacy)
+    reg_until: str = ""   # registration valid until (YYYY-MM-DD) as in the snapshot; '' when unknown
+
+
+_REG_STATUS = {label: key for key, label in STATUS_LABEL.items()}  # 'Berlaku' -> 'valid', ...
 
 
 def make_readonly_engine(url: str) -> Engine:
@@ -48,11 +60,20 @@ def _row(r) -> DrugSummary:
     return DrugSummary(*(("" if v is None else str(v)) for v in r))
 
 
+def from_product(p: ProductSummary, source: str = "") -> DrugSummary:
+    """BPOM product -> the summary the UI renders: id = NIE, generic name = registered composition, class = golongan."""
+    return DrugSummary(id=p.nie, name=p.name, generic_name=p.composition, drug_class=p.golongan, source=source,
+                       url="", nie=p.nie, maker=p.pendaftar, reg_status=_REG_STATUS.get(p.status_izin, "unknown"),
+                       reg_until=p.masa_berlaku)
+
+
 def search_drugs(engine: Engine, query: str, limit: int = 25) -> list[DrugSummary]:
     """Name / generic-name search; prefix matches first. Empty or 1-char queries return nothing."""
     q = clean_query(query)
     if len(q) < 2:
         return []
+    if isinstance(engine, MedicineData):
+        return [from_product(p, engine.source) for p in engine.search(q, limit)]
     sql = text(
         f"select {_SUMMARY_COLS} from {TABLE} "
         "where coalesce(is_deleted, false) = false and name is not null and trim(name) <> '' "
@@ -66,6 +87,9 @@ def search_drugs(engine: Engine, query: str, limit: int = 25) -> list[DrugSummar
 
 
 def get_drug(engine: Engine, drug_id: str) -> dict | None:
+    """Record for the Database page. With MedicineData, drug_id is a NIE; unknown -> None (no guess)."""
+    if isinstance(engine, MedicineData):
+        return engine.record(clean_query(drug_id, 64))
     sql = text(f"select {_SUMMARY_COLS}, {', '.join(SECTIONS)} from {TABLE} "
                "where cast(id as text) = :id and coalesce(is_deleted, false) = false")
     with engine.connect() as c:
@@ -75,6 +99,8 @@ def get_drug(engine: Engine, drug_id: str) -> dict | None:
 
 def find_exact_names(engine: Engine, tokens: list[str], per_token: int = 3) -> list[DrugSummary]:
     """Corpus records whose name equals (case-insensitive) one of the OCR tokens. Candidates only."""
+    if isinstance(engine, MedicineData):
+        return [from_product(p, engine.source) for p in engine.by_exact_names(tokens, per_token)]
     toks = sorted({t.lower() for t in tokens if 3 <= len(t) <= 40})[:40]
     if not toks:
         return []
@@ -87,5 +113,7 @@ def find_exact_names(engine: Engine, tokens: list[str], per_token: int = 3) -> l
 
 
 def count_drugs(engine: Engine) -> int:
+    if isinstance(engine, MedicineData):
+        return engine.count()
     with engine.connect() as c:
         return int(c.execute(text(f"select count(*) from {TABLE} where coalesce(is_deleted,false)=false")).scalar())

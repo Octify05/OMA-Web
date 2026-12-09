@@ -35,6 +35,28 @@ The UI was restyled to a full-bleed sky background (clouds generated with an SVG
 (the reference's offer and Forbes/Fast Company awards were not copied: they are third-party claims). Working pages get a darker overlay for text contrast.
 Browser suite re-run on the new design: all checks pass in visible Edge. Test fixes: waits for rerun completion instead of fixed sleeps (Streamlit reruns are slow on a memory-starved machine).
 
+### Package detector (2026-12-08)
+Trained YOLO26n detector (`models/medicine_detector.pt`, 14 classes) wired into the scan. Model metrics on the dataset's
+held-out splits: validation mAP50 0.965 / mAP50-95 0.796; test mAP50 0.989 / mAP50-95 0.796. At the app threshold (0.5) on
+the 37 single-package test photos, run on CPU through `detection_service`: 34 named correctly, 3 not recognised, 0 wrong
+(median 70 ms per image; model load about 22 s on first scan). At lower thresholds the 3 misses include one wrong brand
+(Ultraflu read as Panadol Paracetamol at 0.35), which is why 0.5 is used.
+Browser run (visible Edge): 40/40 passed, including "text-only synthetic label: no package name invented" and
+"held-out Paramex photo: named Paramex (92%), marked Unverified". 11 database checks were SKIPPED (not passed): the
+medicine database at its remote host is not reachable from this machine (TCP 5432 times out; ports 22/80/443 answer).
+Limits: all test photos come from the same dataset as the training photos; real-world accuracy is unmeasured.
+
+### Real user photos (2026-12-08)
+Two user photos returned no name. BUG-011: detector cannot recognise blister strips (training data has boxed packs only) -
+not fixable without strip photos; mitigated by reading the brand from the label text. BUG-012: small photo (515x388) never
+enlarged, OCR read "adol" - fixed (enlarge to 2000 px). BUG-013: strength "10 ml" taken from dosing text - fixed.
+BUG-014: no ingredient extraction - added. BUG-015 (found while fixing): auto-rotate replaced a correct short upright read
+with rotated noise - fixed. BUG-016 (regression caught by the browser suite): enlarged sideways label skipped rotation -
+fixed. After the fixes, in the real UI: strip photo -> "Panadol" (from label text, Unverified); syrup label -> "Coldcough"
+(largest text, Needs review), 3 ingredients with 7.5 mg / 2 mg / 15 mg, dosage form sirup. Unit tests 66 pass; browser
+suite 40/40, 11 DB checks skipped. Scan latency rose (16 s -> 48 s for the first synthetic scan in the suite; 118 s for a
+cold first scan of the strip photo) because images are enlarged and rotations are tried on weak reads.
+
 ### 4. Bugs found in this session
 | ID | Severity | Description | Status |
 |----|----------|-------------|--------|
@@ -54,7 +76,7 @@ Cause not confirmed; most likely a dropped connection during the first scan, whi
 records the URL of failing requests so a recurrence can be traced. Treat as an unresolved, non-reproduced intermittent issue, not as fixed.
 
 ### 5. Remaining issues / limitations
-- Medicine name and active ingredient are not extracted from labels (shown "Not detected"); candidates come from exact name match against the corpus only.
+- Medicine name comes only from the package detector (14 packages); other medicines show "Not detected". Active ingredient is not extracted. Corpus candidates come from exact name match only.
 - BPOM verification unavailable (no verified data/official source). Registry check stays Pending.
 - No AI explanations, RAG, text-to-speech (not implemented). Camera capture is provided via Streamlit but was not exercised in automation.
 - OCR accuracy on real packaging (glare, curved foil, small print) is unmeasured; only synthetic clean/blurred/dark/noisy/rotated images were used.

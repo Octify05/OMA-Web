@@ -38,3 +38,42 @@ def test_parse_label_text_full():
 def test_empty_text_warns_and_guesses_nothing():
     p = parse_label_text("")
     assert not p.fields.bpom_number and not p.fields.strength and p.warnings
+
+
+# Composition lines modelled on a US syrup label and an Indonesian kaplet label (text only).
+SYRUP = """DOSAGE AND ADMINISTRATION:
+Adults: 1 to 2 teaspoonfuls (5
+to 10 mL)
+Each 5 mL (one teaspoon ful) for oral
+administration contains:
+Dhydrocodeine Bitartrate* USP 7.5 mg
+Chlorpheniramine Maleate, USP 2 mg
+Pseudoephedrine Hydrochloride, USP.15 mg
+Net Contents:
+16 fl.oz. (one pint) 473 mL"""
+
+
+def test_ingredients_from_composition_lines():
+    p = parse_label_text(SYRUP)
+    assert p.ingredients == [("Dhydrocodeine Bitartrate", "7.5 mg"), ("Chlorpheniramine Maleate", "2 mg"),
+                             ("Pseudoephedrine Hydrochloride", "15 mg")]
+    assert p.fields.active_ingredients == ["Dhydrocodeine Bitartrate", "Chlorpheniramine Maleate",
+                                           "Pseudoephedrine Hydrochloride"]
+    assert p.fields.strength == "7.5 mg + 2 mg + 15 mg"
+
+
+def test_dosing_and_pack_size_are_not_strength():
+    # Regression: "10 ml" from "5 to 10 mL" was shown as the strength.
+    p = parse_label_text("Adults: 1 to 2 teaspoonfuls (5\nto 10 mL)\nNet Contents 473 mL")
+    assert p.fields.strength == "" and p.ingredients == []
+
+
+def test_indonesian_composition_same_line():
+    assert parse_label_text("Tiap kaplet mengandung: Paracetamol 500 mg").ingredients == [("Paracetamol", "500 mg")]
+    assert parse_label_text(TEXT).ingredients == [("Alphacetin", "500 mg")]
+
+
+def test_brand_and_strength_alone_is_not_an_ingredient():
+    # No composition cue, no USP/BP mark, no salt name: could just as well be "Brand 500 mg".
+    p = parse_label_text("ZETAMOL kaplet\nAlphacetin 500 mg\nBatch: AB1234")
+    assert p.ingredients == [] and p.fields.strength == "500 mg"

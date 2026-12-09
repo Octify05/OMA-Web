@@ -17,7 +17,20 @@ STATUS = {
     "none": ("none", "Not detected"),
     "review": ("review", "Needs review"),
     "pending": ("pending", "Pending"),
+    "expired": ("alert", "Expired"),
+    "soon": ("soon", "Expires soon"),
+    "not_found": ("alert", "Not found"),
+    "reg_expired": ("alert", "Registration expired"),
 }
+
+
+# expiry status (services.expiry_service.ExpiryStatus value) -> pill. A valid date read from a photo still needs review.
+EXPIRY_STATUS = {"valid": "review", "expiring_soon": "soon", "expired": "expired", "unknown": "none"}
+
+
+def _nb(d: str) -> str:
+    """Date with non-breaking hyphens (U+2011) so it never wraps mid-date."""
+    return d.replace("-", "‑")
 
 
 def html(markup: str) -> None:
@@ -52,10 +65,106 @@ def step_card(n: int, title: str, body: str) -> str:
 
 
 def field_row(label: str, value: str, status: str, note: str = "") -> str:
-    shown = esc(value) if value else '<span class="oma-muted">&mdash;</span>'
+    shown = esc(value) if value else '<span class="oma-muted">Not read</span>'
     extra = f'<div class="oma-muted">{esc(note)}</div>' if note else ""
     return (f'<div class="field-row"><div><div class="field-label">{esc(label)}</div>'
             f'<div class="field-value">{shown}</div>{extra}</div><div>{pill(status)}</div></div>')
+
+
+def record_meta(r) -> str:
+    """Escaped secondary text of a reference-record row: composition · class · NIE · manufacturer."""
+    parts = [r.generic_name or "generic name not listed", r.drug_class or "class not listed"]
+    parts += [f"NIE {r.nie}"] if r.nie else []
+    parts += [r.maker] if r.maker else []
+    return " &middot; ".join(esc(p) for p in parts)
+
+
+def registration_text(r) -> str:
+    """Registration status of a reference record, from its snapshot date (plain text; '' for legacy rows)."""
+    status, until = getattr(r, "reg_status", ""), getattr(r, "reg_until", "")
+    if status == "valid" and until:
+        return f"registration valid until {_nb(until)}"
+    if status == "expired" and until:
+        return f"registration expired on {_nb(until)}"
+    return "registration date not in the data" if status else ""
+
+
+def registration_meta(r) -> str:
+    """Escaped row text for a possible match: record_meta plus its registration status."""
+    reg = registration_text(r)
+    return record_meta(r) + (f" &middot; {esc(reg)}" if reg else "")
+
+
+def nie_check(lookup: str, match, dated: str) -> tuple[str, str]:
+    """(status, note) for the registration-number row. `dated` is backend.snapshot_dated(), e.g. 'dated 2026-09-07'.
+    A number found in the snapshot is still unverified: it never proves the pack is genuine."""
+    snap = f"the BPOM register snapshot {dated} (third-party copy)"
+    if lookup == "found" and match is not None:
+        reg = registration_text(match)
+        status = "reg_expired" if getattr(match, "reg_status", "") == "expired" else "unverified"
+        return status, (f"Found in {snap}: {match.name}" + (f", {reg}" if reg else "") + ". "
+                        "This does not prove the pack is genuine. Check cekbpom.pom.go.id.")
+    if lookup == "not_found":
+        return "not_found", (f"Not found in {snap}. The number may be misread, or the product may not be "
+                             "registered. Check cekbpom.pom.go.id.")
+    if lookup:  # read, but the data could not be searched
+        return "pending", "Read from the label only. It could not be checked: the medicine database is unavailable."
+    return "none", "No registration number was found in the label text."
+
+
+def scan_summary(expiry_status: str, expiry_date, nie_lookup: str, nie_match, n_matches: int):
+    """(level, line, actions) for the top of the results page. level: 'alert' | 'warn' | 'plain'.
+    The line states facts only (expiry, registration number, matches); actions say what to do next.
+    Plain text: callers escape it."""
+    level, parts, actions = "plain", [], []
+    d = expiry_date.strftime("%d %b %Y") if expiry_date else ""
+    if expiry_status == "expired":
+        level = "alert"
+        parts.append(f"Expired on {d}")
+        actions.append("The expiry date on the label has passed. Do not use this medicine; "
+                       "ask a pharmacist how to dispose of it.")
+    elif expiry_status == "expiring_soon":
+        level = "warn"
+        parts.append(f"Expires soon, on {d}")
+        actions.append("It expires soon. Check the date on the package before using it.")
+    elif expiry_status == "valid":
+        parts.append(f"Expires on {d}")
+    else:
+        parts.append("Expiry date not read")
+    if nie_lookup == "found":
+        reg_expired = getattr(nie_match, "reg_status", "") == "expired"
+        parts.append("registration number found in BPOM snapshot" + (", registration expired" if reg_expired else ""))
+        if reg_expired:
+            level = "alert"
+            actions.append("Its BPOM registration had expired according to the snapshot. "
+                           "Check cekbpom.pom.go.id before buying or using it.")
+    elif nie_lookup == "not_found":
+        level = "alert"
+        parts.append("registration number not in BPOM snapshot")
+        actions.append("The registration number may be misread, or the product may not be registered. "
+                       "Check it at cekbpom.pom.go.id before buying or using it.")
+    elif nie_lookup:
+        parts.append("registration number not checked")
+    else:
+        parts.append("no registration number read")
+    parts.append(f"{n_matches} possible match{'' if n_matches == 1 else 'es'}" if n_matches else "no possible matches")
+    if not actions:
+        actions.append("Check each detail below against the package.")
+    return level, " · ".join(parts), actions
+
+
+def summary_card(level: str, line: str, actions: list[str]) -> str:
+    """The results page's focal point: one line of facts and what to do next (escaped here)."""
+    items = "".join(f"<li>{esc(a)}</li>" for a in actions)
+    return (f'<section class="r-summary {esc(level)}" aria-label="Summary of the scan">'
+            f'<div class="oma-eyebrow">At a glance</div><p class="r-line">{esc(line)}</p>'
+            f'<ul class="r-actions">{items}</ul></section>')
+
+
+def stat_row(label: str, value: str, note: str = "") -> str:
+    """A small label / value line for the 'How OMA read this photo' card (escaped here)."""
+    extra = f'<p class="oma-muted r-stat-note">{esc(note)}</p>' if note else ""
+    return f'<div class="r-stat"><span>{esc(label)}</span><b>{esc(value)}</b></div>{extra}'
 
 
 def notice(text: str, info: bool = False) -> None:

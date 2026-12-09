@@ -11,3 +11,16 @@ data/processed/*
 !data/processed/.gitkeep
 qa_evidence/
 *.code-workspace
+# Detector training files (the app only needs models/medicine_detector.pt)
+.venv-train/
+data/datasets/
+runs/
+yolo26*.pt
+data/oma/*.jsonl
+data/oma/*.sqlite
+data/oma/*.csv
+data/oma/*.txt
+data/oma/official/
+data/oma/rebuilt/
+training/reports/
+training/data_checks/

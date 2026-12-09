@@ -1,0 +1,107 @@
+ingredient,sider_drug,card_keywords,not_in_sider,result
+paracetamol,acetaminophen,"demam, nyeri, sakit kepala",,all found in SIDER
+ibuprofen,ibuprofen,"demam, nyeri, peradangan",,all found in SIDER
+diclofenac,diclofenac,nyeri,,all found in SIDER
+piroxicam,,"nyeri, radang sendi",,not checked (ingredient not in SIDER)
+acetylsalicylic acid,acetylsalicylic acid,"demam, nyeri",,all found in SIDER
+propyphenazone,,"nyeri, sakit kepala",,not checked (ingredient not in SIDER)
+metamizole,metamizole,"demam, nyeri",demam,NOT all in SIDER (review hint)
+mefenamic acid,mefenamic acid,nyeri,,all found in SIDER
+meloxicam,meloxicam,"nyeri, radang sendi, osteoartritis",,all found in SIDER
+caffeine,caffeine,nyeri,nyeri,NOT all in SIDER (review hint)
+chlorphenamine,chlorphenamine,alergi,,all found in SIDER
+dexchlorpheniramine,,alergi,,not checked (ingredient not in SIDER)
+diphenhydramine,diphenhydramine,"alergi, batuk, mabuk perjalanan",batuk,NOT all in SIDER (review hint)
+triprolidine,,alergi,,not checked (ingredient not in SIDER)
+promethazine,promethazine,"alergi, batuk, mual",batuk,NOT all in SIDER (review hint)
+dimenhydrinate,dimenhydrinate,"mual, muntah",,all found in SIDER
+cetirizine,cetirizine,"alergi, biduran",,all found in SIDER
+loratadine,loratadine,"alergi, biduran",,all found in SIDER
+fexofenadine,fexofenadine,"alergi, biduran",,all found in SIDER
+pseudoephedrine,pseudoephedrine,"alergi, hidung tersumbat",,all found in SIDER
+phenylephrine,phenylephrine,"alergi, hidung tersumbat",hidung tersumbat,NOT all in SIDER (review hint)
+phenylpropanolamine,phenylpropanolamine,"alergi, hidung tersumbat",,all found in SIDER
+oxymetazoline,,hidung tersumbat,,not checked (ingredient not in SIDER)
+tetrahydrozoline,,mata merah,,not checked (ingredient not in SIDER)
+dextromethorphan,dextromethorphan,batuk,,all found in SIDER
+noscapine,,batuk,,not checked (ingredient not in SIDER)
+guaifenesin,guaifenesin,"batuk, dahak",,all found in SIDER
+ammonium chloride,,"batuk, dahak",,not checked (ingredient not in SIDER)
+sulfogaiacol,,dahak,,not checked (ingredient not in SIDER)
+bromhexine,bromhexine,dahak,,all found in SIDER
+acetylcysteine,acetylcysteine,dahak,,all found in SIDER
+succus liquiritiae,,"batuk, tenggorokan",,not checked (ingredient not in SIDER)
+sodium citrate,,"batuk, dahak",,not checked (ingredient not in SIDER)
+dequalinium chloride,,"sariawan, tenggorokan",,not checked (ingredient not in SIDER)
+aluminium hydroxide,aluminum hydroxide,"ulu hati, maag","ulu hati, maag",NOT all in SIDER (review hint)
+magnesium hydroxide,,"ulu hati, maag",,not checked (ingredient not in SIDER)
+magnesium trisilicate,,"ulu hati, maag",,not checked (ingredient not in SIDER)
+hydrotalcite,,"ulu hati, maag",,not checked (ingredient not in SIDER)
+calcium carbonate,,ulu hati,,not checked (ingredient not in SIDER)
+simethicone,,kembung,,not checked (ingredient not in SIDER)
+famotidine,famotidine,"ulu hati, asam lambung",,all found in SIDER
+omeprazole,omeprazole,"asam lambung, tukak",,all found in SIDER
+lansoprazole,lansoprazole,"asam lambung, tukak",,all found in SIDER
+domperidone,domperidone,"mual, muntah",,all found in SIDER
+ondansetron,ondansetron,"mual, muntah",,all found in SIDER
+attapulgite,,diare,,not checked (ingredient not in SIDER)
+kaolin,,diare,,not checked (ingredient not in SIDER)
+pectin,,diare,,not checked (ingredient not in SIDER)
+loperamide,loperamide,diare,,all found in SIDER
+bismuth subsalicylate,bismuth subsalicylate,diare,diare,NOT all in SIDER (review hint)
+lactulose,lactulose,sembelit,,all found in SIDER
+macrogol,,sembelit,,not checked (ingredient not in SIDER)
+sorbitol,,,,not checked (ingredient not in SIDER)
+bisacodyl,bisacodyl,sembelit,,all found in SIDER
+docusate,,,,not checked (ingredient not in SIDER)
+sodium lauryl sulfoacetate,,sembelit,,not checked (ingredient not in SIDER)
+pancreatin,,,,not checked (ingredient not in SIDER)
+cyanocobalamin,,,,not checked (ingredient not in SIDER)
+pyridoxine,pyridoxine,,,not checked (no keyword mapping)
+thiamine,thiamine,,,not checked (no keyword mapping)
+riboflavin,,,,not checked (ingredient not in SIDER)
+nicotinamide,,,,not checked (ingredient not in SIDER)
+calcium pantothenate,,,,not checked (ingredient not in SIDER)
+folic acid,folic acid,,,not checked (no keyword mapping)
+ascorbic acid,,,,not checked (ingredient not in SIDER)
+retinol,vitamin a,,,not checked (no keyword mapping)
+cholecalciferol,cholecalciferol,,,not checked (no keyword mapping)
+tocopheryl,,,,not checked (ingredient not in SIDER)
+zinc sulfate,,diare,,not checked (ingredient not in SIDER)
+ferrous fumarate,,anemia,,not checked (ingredient not in SIDER)
+ferric hydroxide polymaltose complex,,anemia,,not checked (ingredient not in SIDER)
+sodium chloride,,,,not checked (ingredient not in SIDER)
+potassium chloride,potassium chloride,diare,diare,NOT all in SIDER (review hint)
+dextrose,,,,not checked (ingredient not in SIDER)
+ketoconazole,ketoconazole,jamur,,all found in SIDER
+miconazole,miconazole,"jamur, sariawan",sariawan,NOT all in SIDER (review hint)
+clotrimazole,clotrimazole,jamur,,all found in SIDER
+terbinafine,terbinafine,,,not checked (no keyword mapping)
+tioconazole,,jamur,,not checked (ingredient not in SIDER)
+heparin,,"nyeri, peradangan",,not checked (ingredient not in SIDER)
+permethrin,permethrin,"kudis, kutu rambut",kutu rambut,NOT all in SIDER (review hint)
+povidone-iodine,,,,not checked (ingredient not in SIDER)
+phenol,,tenggorokan,,not checked (ingredient not in SIDER)
+zinc oxide,,,,not checked (ingredient not in SIDER)
+salicylic acid,salicylic acid,"jerawat, kutil",jerawat,NOT all in SIDER (review hint)
+witch hazel,,wasir,,not checked (ingredient not in SIDER)
+hypromellose,,,,not checked (ingredient not in SIDER)
+dextran,,,,not checked (ingredient not in SIDER)
+glycerol,glycerol,sembelit,sembelit,NOT all in SIDER (review hint)
+pyrantel,,cacing,,not checked (ingredient not in SIDER)
+piperazine,,cacing,,not checked (ingredient not in SIDER)
+amoxicillin,amoxicillin,"infeksi bakteri, tenggorokan",,all found in SIDER
+cefadroxil,cefadroxil,"infeksi bakteri, tenggorokan",,all found in SIDER
+cefixime,cefixime,infeksi bakteri,,all found in SIDER
+ciprofloxacin,ciprofloxacin,infeksi bakteri,,all found in SIDER
+azithromycin,azithromycin,infeksi bakteri,,all found in SIDER
+metronidazole,metronidazole,"diare, infeksi bakteri",diare,NOT all in SIDER (review hint)
+amlodipine,amlodipine,"tekanan darah tinggi, angina, nyeri dada",,all found in SIDER
+captopril,captopril,tekanan darah tinggi,,all found in SIDER
+candesartan,candesartan,tekanan darah tinggi,,all found in SIDER
+metformin,metformin,diabetes,,all found in SIDER
+glimepiride,glimepiride,diabetes,,all found in SIDER
+simvastatin,simvastatin,kolesterol,,all found in SIDER
+allopurinol,allopurinol,asam urat,,all found in SIDER
+dexamethasone,dexamethasone,"alergi, peradangan",,all found in SIDER
+methylprednisolone,methylprednisolone,"alergi, peradangan",,all found in SIDER

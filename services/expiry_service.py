@@ -64,10 +64,10 @@ def expiry_status(expiry: date | None, today: date, soon_days: int = 60) -> Expi
     """`today` must be the user's confirmed local date (no hidden clock access)."""
     if expiry is None:
         return ExpiryResult(ExpiryStatus.UNKNOWN, None,
-                            "Tanggal kedaluwarsa tidak terbaca. Periksa kemasan secara langsung.")
+                            "The expiry date could not be read. Check the package directly.")
     if expiry < today:
         return ExpiryResult(ExpiryStatus.EXPIRED, expiry,
-                            "Obat sudah kedaluwarsa. Jangan digunakan; tanyakan ke apoteker cara membuangnya.")
+                            "This medicine has expired. Do not use it; ask a pharmacist how to dispose of it.")
     if (expiry - today).days <= soon_days:
-        return ExpiryResult(ExpiryStatus.EXPIRING_SOON, expiry, "Obat akan segera kedaluwarsa.")
-    return ExpiryResult(ExpiryStatus.VALID, expiry, "Belum melewati tanggal kedaluwarsa.")
+        return ExpiryResult(ExpiryStatus.EXPIRING_SOON, expiry, "This medicine expires soon.")
+    return ExpiryResult(ExpiryStatus.VALID, expiry, "The expiry date has not passed yet.")

@@ -1,0 +1,57 @@
+{
+  "_note": "Settings and pass targets for the three models. Change targets here; the scripts read them. Set before any test-split run.",
+  "seed": 42,
+  "split": {"train": 0.70, "valid": 0.15, "test": 0.15},
+
+  "model_a_detector": {
+    "data": "data/datasets/medicine_detection/data.yaml",
+    "source": "C:/Users/Fayyadh/Downloads/Medicine_Detection.v10i.yolo26",
+    "baseline": "models/medicine_detector.pt",
+    "near_duplicate_max_hamming": 4,
+    "train": {"epochs": 60, "patience": 15, "imgsz": 640, "batch": 16, "optimizer": "AdamW", "lr0": 0.0005,
+              "cos_lr": true, "workers": 2, "seed": 0},
+    "app_confidence": 0.5,
+    "replace_rule": {
+      "_note": "Replace the app's model only if ALL hold on the TEST split",
+      "min_gain_mAP50_95": 0.02,
+      "mAP50_not_lower": true,
+      "max_class_drop_mAP50_95": 0.05
+    },
+    "example_mistakes": 10
+  },
+
+  "model_b_ingredients": {
+    "noise": {
+      "_note": "Fixed before training; the same noisy strings go to the baseline and to the model",
+      "seed": 7,
+      "variants_per_string": 5,
+      "edits_per_variant": [1, 2],
+      "confusions": {"O": "0", "0": "O", "I": "1", "1": "I", "L": "1", "S": "5", "5": "S", "B": "8", "8": "B",
+                     "Z": "2", "2": "Z", "G": "6", "E": "F", "C": "G", "U": "V", "N": "M", "M": "N"},
+      "op_weights": {"confuse": 4, "drop": 2, "double": 1, "space": 1, "strength": 1},
+      "strengths": [" 500 MG", " 4 MG", " 15 MG", " 100MG", " 1%"]
+    },
+    "tfidf": {"analyzer": "char_wb", "ngram_range": [2, 5], "lowercase": true, "sublinear_tf": true},
+    "_candidates_note": "logreg with noise augmentation was dropped from the grid: one plain logreg fit takes ~190 s on this laptop and augmentation multiplies the data by 6. Decided after one validation fit, before any test-split run.",
+    "candidates": [
+      {"model": "logreg", "C": [1.0, 10.0, 50.0], "noise_augmentation": [false]},
+      {"model": "linear_svm", "C": [0.1, 0.5, 2.0], "noise_augmentation": [false, true]}
+    ],
+    "abstention_thresholds": [0.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+    "target": "top-1 accuracy on the noisy test split, with abstention on, at least equal to the rule-based baseline"
+  },
+
+  "model_c_nie": {
+    "pattern": "^[A-Z]{3}[0-9]{10}[A-Z][0-9]$",
+    "noise": {
+      "seed": 11,
+      "variants_per_nie": 3,
+      "edits_per_variant": [1, 2],
+      "confusions": {"O": "0", "0": "O", "D": "0", "I": "1", "1": "I", "L": "1", "S": "5", "5": "S", "B": "8",
+                     "8": "B", "Z": "2", "2": "Z", "G": "6", "6": "G", "A": "4", "T": "7"},
+      "op_weights": {"confuse": 5, "drop": 2, "double": 2}
+    },
+    "candidates_per_query": 15,
+    "target_max_wrong_accept": 0.005
+  }
+}

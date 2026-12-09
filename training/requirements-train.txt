@@ -1,0 +1,10 @@
+# Training environment only (.venv-train). Not used by the app or the Docker image.
+# Install CUDA PyTorch first so pip does not pick the CPU build, e.g. for an NVIDIA GPU with a CUDA 12.8+ driver:
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# Without a GPU, skip that line and train with --device cpu (much slower).
+ultralytics==8.4.230
+# Model B (ingredient classifier) and scripts/fetch_official_registries.py
+scikit-learn==1.9.1
+pandas==3.1.2
+openpyxl==3.1.5
+requests==2.34.2
